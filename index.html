@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>随身练</title><meta name="theme-color" content="#15241f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:590px;padding:24px 16px calc(110px + env(safe-area-inset-bottom));background:#f3f5ef;color:#15241f;font:16px system-ui,sans-serif}
+header,section,article,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:14px;padding:0 12px;min-height:44px;cursor:pointer}
+button:active{transform:scale(.97)}header b{font-size:21px;letter-spacing:1px}header img{vertical-align:middle;width:36px;border-radius:12px;margin-right:8px}
+aside{border-radius:16px;background:#e5e9df;padding:3px;gap:1px;font-size:14px}
+.on{background:#15241f;color:white}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:22px 0 14px}
+#days button{padding:10px 0;font-size:13px}#days b{display:block;font-size:18px;margin-top:4px}
+#days .today{color:#38700a;font-weight:800}#days .on{background:#c1fa65;color:#15241f}
+section{background:radial-gradient(ellipse at 110% 130%,#436640,transparent 60%),#15241f;border-radius:24px;padding:24px 20px;color:#fff}
+h1{font-size:clamp(23px,6vw,30px);margin:9px 0}small,footer{font-size:13px;color:#606e66;line-height:1.7}
+section small{color:#c1fa65;letter-spacing:1px}section span{font-size:14px;color:#ebf1e9}
+#ring{flex:none;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#c1fa65 var(--p),#ffffff26 0)}
+#ring b{display:grid;place-items:center;background:#20362b;border-radius:50%;width:68px;height:68px;font-size:18px}
+h2{font-size:17px;margin:24px 0 12px}
+article{background:white;border-radius:18px;margin:10px 0;padding:6px 10px;gap:4px}
+details{flex:1;min-width:0}summary{cursor:pointer;list-style:none;padding:10px 5px;line-height:1.7;font-weight:650}summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';float:right;color:#607263}details[open] summary:after{content:'－'}summary small{display:block;font-weight:400;float:left;width:100%}summary{display:flow-root}summary:after{position:absolute;right:3px;top:20px}summary{position:relative;padding-right:27px}
+p{line-height:1.75;margin:4px 6px 14px;font-size:15px;color:#43554d}
+.check{flex:none;width:44px;background:#edf1e9;font-size:21px;color:#54645b}.done{background:#c1fa65;color:#15241f}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);background:white;width:min(100%,590px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #14261a09;border-radius:22px 22px 0 0}
+nav button{flex:1;font-weight:bold;font-size:15px;padding:0 5px}
+input{width:100%;background:white;margin:14px 0 0;height:52px}
+footer{text-align:center;margin:23px 0}footer details{margin-top:8px}footer summary{padding:8px}footer summary:after{content:none!important}
+#clock{text-align:center;font-size:64px;font-variant-numeric:tabular-nums;margin:48px 0}
+.timer button,#next{background:#c1fa65;flex:1;font-weight:bold;margin:8px 0}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header><b><img alt="" src="data:image/png;base64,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">随身练</b><aside><button id="g">健身房</button><button id="h">徒手</button></aside></header>
+<main id="plan"><div id="days"></div><div id="hero"></div><div id="list"></div></main>
+<main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="results"></div></main>
+<main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>选择时长即可开始。切回计划时，底部仍显示倒计时。</p></main>
+<footer>示例计划 · 打卡仅存于本机<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details></footer>
+<nav><button>训练计划</button><button>动作库</button><button>计时器</button></nav>
+<script src="plan.js"></script><script src="gym.js"></script>
+<script>
+const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')]
+let mode='g',today,day,date,checks={}
+try{mode=localStorage.getItem('pg-mode')==='h'?'h':'g';checks=JSON.parse(localStorage.getItem('pg-days')||'{}')}catch{}
+function save(k,v){try{localStorage.setItem(k,v)}catch{$('hero').insertAdjacentText('afterend','无法保存，请检查浏览器存储权限')}}
+function current(){date=new Date();day=today=(date.getDay()+6)%7}
+current()
+function show(i){
+ document.querySelectorAll('main').forEach((m,j)=>{m.hidden=i!==j;tabs[j].className=i===j?'on':''})
+ if(i===0)render()
+ if(i===1)search()
+ scrollTo(0,0)
+}
+tabs.forEach((b,i)=>b.onclick=()=>{if(!i)current();show(i)})
+for(const k of ['g','h'])$(k).onclick=()=>{mode=k;save('pg-mode',k);$('query').value='';show($('library').hidden?0:1)}
+function mark(){for(const k of ['g','h'])$(k).className=k===mode?'on':''}
+function card([name,part,reps,tip],button=''){
+ return '<article><details><summary>'+name+'<small>'+part+'　·　'+reps+'</small></summary><p>'+tip+'</p></details>'+button+'</article>'
+}
+function render(){
+ mark()
+ const dates=Array.from({length:7},(_,i)=>new Date(date.getFullYear(),date.getMonth(),date.getDate()+i-today))
+ $('days').innerHTML=dates.map((d,i)=>'<button class="'+(i===day?'on ': '')+(i===today?'today':'')+'" onclick="day='+i+';render()">'+(i===today?'今':'一二三四五六日'[i])+'<b>'+d.getDate()+'</b></button>').join('')
+ const w=mode==='g'?gymWeek:week,a=mode==='g'?gym:moves,[title,ids]=w[day],d=dates[day],key=mode+d.toDateString()
+ const keys=ids.map(i=>key+'-'+a[i][0])
+ function progress(){
+  const count=keys.filter(k=>checks[k]).length,n=ids.length
+  $('hero').innerHTML='<section><div><small>'+ (day===today?'今日计划':'本周计划')+' / '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日</small><h1>'+title+'</h1><span>'+(n?(count===n?'训练完成！':'已完成 '+count+' / '+n+' 项'):'给身体放一天假')+'</span></div>'+(n?'<div id="ring" style="--p:'+count/n*100+'%"><b>'+Math.round(100*count/n)+'%</b></div>':'')+'</section>'
+ }
+ progress()
+ $('list').innerHTML=ids.length?'<h2>动作清单　<small>点名称看要点</small></h2>'+ids.map((i,j)=>card(a[i],'<button aria-label="完成'+a[i][0]+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
+ document.querySelectorAll('.check').forEach((b,i)=>{
+  const k=keys[i]
+  function update(){b.textContent=checks[k]?'✓':'○';b.classList.toggle('done',!!checks[k]);b.setAttribute('aria-pressed',!!checks[k])}
+  update();b.onclick=()=>{checks[k]=!checks[k];save('pg-days',JSON.stringify(checks));update();progress()}
+ })
+}
+function search(){
+ mark()
+ const arr=(mode==='g'?gym:moves).filter(m=>m.slice(0,2).join('').includes($('query').value.trim()))
+ $('results').innerHTML='<h2>'+(mode==='g'?'健身房':'徒手')+' · '+arr.length+' 个动作</h2>'+(arr.map(m=>card(m)).join('')||'<p>没有匹配动作，试试其他关键词或切换训练场景。</p>')
+}
+$('query').oninput=search
+let duration=60,left=60,end=0
+function tick(){
+ if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000))
+ if(!left)end=0
+ const time=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':')
+ $('clock').textContent=time;tabs[2].textContent=!left?'休息结束':end?time:'计时器'
+ $('pause').textContent=end?'暂停':left===duration?'开始':left?'继续':'再来一次'
+}
+function start(n){duration=n;left=n;end=Date.now()+1000*n;tick()}
+function reset(){end=0;left=duration;tick()}
+$('pause').onclick=()=>{end=end?0:Date.now()+(left||duration)*1000;tick()}
+setInterval(()=>{if(end)tick();if(date.toDateString()!==new Date().toDateString()){current();render()}},500)
+show(0)
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js')
+</script></body></html>
