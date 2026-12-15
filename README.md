@@ -18,10 +18,77 @@
 
 ## 动作和演示
 
-20 个健身房动作，10 个徒手动作。搜索和部位、器材筛选会覆盖两种场景。点动作名称展开要点，点「看动作 GIF」在浏览器打开原图。外部演示需要联网。自定义动作不自动配图。
-
-动画原文件链接来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)，© Gym visual — https://gymvisual.com/。本项目未打包动画。[媒体许可说明](https://github.com/hasaneyldrm/exercises-dataset/blob/main/NOTICE.md)。
+健身房 54 个动作，徒手 10 个。训练计划、动作库和添加页直接显示两帧真人 GIF。点击暂停可定格，点击播放恢复。主练和辅助提示用于了解发力部位，不代表增肌幅度。自定义动作和部分旧版动作没有配图。首次查看需联网，已加载的 GIF 可由浏览器缓存。
 
 ## 在其他电脑维护
 
-实际发布分支为 gh-pages，main 保留初始版本。日常修改个人计划请用网页编辑器。维护默认模板时，在 gym.js 修改 gymWeek，在 index.html 搜索 week.splice 修改新版徒手模板。plan.js 保留旧版。切勿打乱动作编号与 gifPaths 的对应顺序。仓库和提交历史公开，不要上传个人资料。
+实际发布分支为 gh-pages。日常修改个人计划请用网页编辑器。修改网站默认安排时，健身房训练周在 gym.js 的 gymWeek，新版徒手训练周在 index.html 的 week.splice，原版在 plan.js。index.html 的 records 每行依次为图片编号、部位、主练、辅助、动作名、可选要点、可选组次。带要点的行会追加到健身房列表，其他行匹配已有动作名。图片放在 gifs/编号.gif。请保留已使用的动作顺序，避免影响按编号引用的默认计划。仓库和历史提交公开，不要上传个人资料。
+
+## 示范素材
+
+真人动作图来自 [Free Exercise DB](https://github.com/yuhonas/free-exercise-db)，按[项目许可](https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE)使用。将各动作两张示范图制成 300 × 200 循环 GIF，每帧 1.25 秒。下列编号对应本地 GIF。
+
+- 858 · 有氧 · [跑步机快走](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Walking_Treadmill)
+- 463 · 胸部 · [坐姿器械推胸](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Machine_Bench_Press)
+- 223 · 胸部 · [哑铃卧推](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Bench_Press)
+- 427 · 肩部 · [坐姿器械推肩](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Leverage_Shoulder_Press)
+- 674 · 肩部 · [哑铃侧平举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Side_Lateral_Raise)
+- 839 · 三头 · [绳索下压](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Triceps_Pushdown_-_Rope_Attachment)
+- 871 · 背部 · [高位下拉](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Wide-Grip_Lat_Pulldown)
+- 634 · 背部 · [坐姿绳索划船](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Seated_Cable_Rows)
+- 490 · 背部 · [单臂哑铃划船](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/One-Arm_Dumbbell_Row)
+- 128 · 肩部 · [站姿绳索后束划船](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Cable_Rope_Rear-Delt_Rows)
+- 225 · 二头 · [哑铃弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Bicep_Curl)
+- 419 · 腿部 · [器械腿举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Leg_Press)
+- 800 · 腿部 · [哑铃直腿硬拉](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Stiff-Legged_Dumbbell_Deadlift)
+- 652 · 腿部 · [坐姿腿弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Seated_Leg_Curl)
+- 417 · 腿部 · [坐姿腿屈伸](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Leg_Extensions)
+- 304 · 腿部 · [哑铃高脚杯深蹲](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Goblet_Squat)
+- 261 · 有氧 · [椭圆机](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Elliptical_Trainer)
+- 44 · 胸部 · [杠铃卧推](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Barbell_Bench_Press_-_Medium_Grip)
+- 45 · 二头 · [杠铃弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Barbell_Curl)
+- 311 · 二头 · [哑铃锤式弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Hammer_Curls)
+- 346 · 胸部 · [上斜哑铃卧推](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Incline_Dumbbell_Press)
+- 199 · 胸部 · [下斜哑铃卧推](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Decline_Dumbbell_Bench_Press)
+- 228 · 胸部 · [平板哑铃飞鸟](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Flyes)
+- 80 · 背部 · [杠铃俯身划船](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Bent_Over_Barbell_Row)
+- 804 · 背部 · [绳索直臂下压](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Straight-Arm_Pulldown)
+- 85 · 背部 · [双哑铃俯身划船](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Bent_Over_Two-Dumbbell_Row)
+- 245 · 肩部 · [坐姿哑铃推肩](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Shoulder_Press)
+- 292 · 肩部 · [哑铃前平举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Front_Dumbbell_Raise)
+- 596 · 肩部 · [哑铃反向飞鸟](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Reverse_Flyes)
+- 755 · 二头 · [绳索弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Standing_Biceps_Cable_Curl)
+- 182 · 二头 · [哑铃集中弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Concentration_Curls)
+- 561 · 二头 · [曲杠牧师凳弯举](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Preacher_Curl)
+- 127 · 三头 · [绳索过顶臂屈伸](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Cable_Rope_Overhead_Triceps_Extension)
+- 835 · 三头 · [哑铃俯身臂屈伸](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Tricep_Dumbbell_Kickback)
+- 255 · 三头 · [曲杠仰卧臂屈伸](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/EZ-Bar_Skullcrusher)
+- 172 · 三头 · [窄握杠铃卧推](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Close-Grip_Barbell_Bench_Press)
+- 467 · 三头 · [器械臂屈伸](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Machine_Triceps_Extension)
+- 49 · 臀部 · [杠铃臀桥](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Barbell_Glute_Bridge)
+- 52 · 臀部 · [杠铃臀推](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Barbell_Hip_Thrust)
+- 828 · 臀部 · [器械髋外展](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Thigh_Abductor)
+- 512 · 臀部 · [绳索后踢腿](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/One-Legged_Cable_Kickback)
+- 250 · 臀部 · [哑铃登阶](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Step_Ups)
+- 241 · 臀部 · [哑铃反向箭步蹲](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Rear_Lunge)
+- 636 · 腿部 · [器械坐姿提踵](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Seated_Calf_Raise)
+- 113 · 核心 · [绳索跪姿卷腹](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Cable_Crunch)
+- 321 · 核心 · [悬垂举腿](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Hanging_Leg_Raise)
+- 247 · 核心 · [哑铃体侧屈](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dumbbell_Side_Bend)
+- 3 · 核心 · [跪姿健腹轮](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Ab_Roller)
+- 760 · 核心 · [绳索伐木](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Standing_Cable_Wood_Chop)
+- 275 · 核心 · [平凳仰卧举腿](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Flat_Bench_Lying_Leg_Raise)
+- 89 · 有氧 · [固定单车](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Bicycling_Stationary)
+- 619 · 有氧 · [划船机](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Rowing_Stationary)
+- 749 · 有氧 · [登阶机](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Stairmaster)
+- 615 · 有氧 · [跳绳](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Rope_Jumping)
+- 95 · 腿部 · [徒手深蹲](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Bodyweight_Squat)
+- 109 · 臀部 · [臀桥](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Butt_Lift_Bridge)
+- 193 · 核心 · [死虫式](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dead_Bug)
+- 546 · 核心 · [前臂平板支撑](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Plank)
+- 575 · 胸部 · [标准俯卧撑](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Pushups)
+- 7 · 核心 · [仰卧单车卷腹](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Air_Bike)
+- 190 · 核心 · [仰卧卷腹](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Crunches)
+- 475 · 核心 · [登山跑](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Mountain_Climbers)
+- 694 · 臀部 · [单腿臀桥](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Single_Leg_Glute_Bridge)
+- 595 · 核心 · [反向卷腹](https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Reverse_Crunch)

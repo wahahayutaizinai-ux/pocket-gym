@@ -32,7 +32,27 @@ footer{text-align:center;margin:23px 0}footer details{margin-top:8px}footer summ
 #clock{text-align:center;font-size:64px;font-variant-numeric:tabular-nums;margin:48px 0}
 .timer button,#next{background:#c1fa65;flex:1;font-weight:bold;margin:8px 0}
 [hidden]{display:none!important}
-</style><style>.demo{background:#eff5eb;border-radius:14px;text-align:center}.demo img{width:100%;max-width:310px;display:block;margin:auto;aspect-ratio:3/2;object-fit:contain}.demo button,#cycle,#resume{font-size:13px;color:#245840;font-weight:bold}#resume{background:#c1fa65}h3{font-size:14px;color:#50715f}#rows .row{flex-wrap:nowrap}#days{margin-top:0}#tools select{font-size:15px;padding:5px}#tools button{padding:0 9px}</style><style>.external{display:inline-block;color:#285941;font-size:13px;padding:12px 6px}footer a{color:inherit}</style><style>.demo{padding:8px 2px}.demo small{display:block;font-size:11px}.demo a{font-size:13px;color:#275640}.demo a.external{background:#16392c;color:white;padding:12px 16px;border-radius:12px;text-decoration:none;margin:0 10px 4px 0;font-weight:600}</style></head>
+</style><style>.demo{background:#eff5eb;border-radius:14px;text-align:center}.demo img{width:100%;max-width:310px;display:block;margin:auto;aspect-ratio:3/2;object-fit:contain}.demo button,#cycle,#resume{font-size:13px;color:#245840;font-weight:bold}#resume{background:#c1fa65}h3{font-size:14px;color:#50715f}#rows .row{flex-wrap:nowrap}#days{margin-top:0}#tools select{font-size:15px;padding:5px}#tools button{padding:0 9px}</style><style>.external{display:inline-block;color:#285941;font-size:13px;padding:12px 6px}footer a{color:inherit}</style><style>.demo{padding:8px 2px}.demo small{display:block;font-size:11px}.demo a{font-size:13px;color:#275640}.demo a.external{background:#16392c;color:white;padding:12px 16px;border-radius:12px;text-decoration:none;margin:0 10px 4px 0;font-weight:600}</style><style>
+.parts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 8px}
+.parts button{padding:0 1px;background:white;border-radius:12px;font-size:14px;font-weight:600}
+.parts [aria-pressed=true]{background:#16392c;color:#c1fa65}
+.parts button:last-child{grid-column:span 2}
+h3{margin:18px 0 8px;font-size:16px;color:#193f31}h3 span{font-size:13px;color:#64756b}
+article.exercise{padding:13px;display:block;border-radius:21px}
+.exercise header{position:static;background:transparent;padding:0 0 10px}
+.exercise header b{font-size:17px;letter-spacing:0}
+.exercise header small{display:block;line-height:1.5;margin-top:4px}
+.demo{position:relative;background:#eff5eb;overflow:hidden;border-radius:13px;padding:0}
+.demo div{display:flex;flex-wrap:wrap;padding:9px 10px;gap:4px 12px;justify-content:center;color:#1a5137;font-size:14px}
+.demo img,.demo canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;max-width:390px;margin:auto;border-radius:10px}
+.demo button{position:absolute;bottom:7px;right:7px;color:white;background:#172d24dc;font-size:13px;padding:0 14px;min-height:38px}
+.exercise p{font-size:14px;margin:10px 2px 1px;line-height:1.6}
+.exercise .rest{background:#edf4e8;width:100%;margin-top:10px}
+.add{flex:none;background:#c1fa65;font-weight:600}
+#pool .exercise{margin:8px 0}
+#pool .demo img,#pool .demo canvas{max-width:300px}
+@media(max-width:370px){.parts button{font-size:13px}.exercise header b{font-size:16px}}
+</style></head>
 <body>
 <header><b><img alt="" src="data:image/png;base64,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">随身练</b><aside><button id="g">健身房</button><button id="h">徒手</button></aside></header>
 <style>
@@ -57,7 +77,7 @@ details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
 <dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
 <main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>选择时长即可开始。切回计划时，底部仍显示倒计时。</p></main>
-<footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>GIF 动作演示链接来自 <a href="https://github.com/hasaneyldrm/exercises-dataset">exercises-dataset</a>，© Gym visual — https://gymvisual.com/。演示需联网，不同器械和动作变式可能有差异。</details></footer>
+<footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>真人演示采用 Free Exercise DB 的两张关键姿势图循环播放，画面间隔不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
 <nav><button>训练计划</button><button>动作库</button><button>计时器</button></nav>
 <script src="plan.js"></script><script src="gym.js"></script>
 <script>
@@ -150,7 +170,10 @@ function picker(){
  filterPool()
 }
 function filterPool(){
- $('pool').innerHTML=pool.map((m,i)=>matchMove(m.name,m.part,'pick')?'<button class="soft block" onclick="addItem('+i+')">'+esc(m.name)+' · '+esc(m.part)+'</button>':'').join('')||'<p>没有匹配动作，可自行添加。</p>'
+ highlight('pick')
+ const scene=$('pickScene').value
+ const entries=pool.filter(m=>(scene==='all'||(scene==='g'?gym:moves).some(r=>r[0]===m.name))&&matchMove(m.name,m.part,'pick'))
+ $('pool').innerHTML=grouped(entries,m=>card([m.name,m.part,dose(m),m.tip],'<button class="add" onclick="addItem('+pool.indexOf(m)+')">＋ 添加</button>'))
 }
 function addItem(i){
  const d=draft.days[ed]
@@ -256,36 +279,130 @@ addMoves(moves,[
 ['单腿臀桥','臀腿','一脚踩地，另一腿向前伸出，保持骨盆水平抬髋。两侧轮换。','每侧 8 次'],
 ['反向卷腹','核心','仰卧屈膝，收腹让骨盆稍微离开垫面，再缓慢还原。']])
 week.splice(0,7,['全身基础',[0,4,1,2]],['休息日',[]],['核心稳定',[2,3,5,6]],['休息日',[]],['臀腿力量',[0,1,8]],['全身循环',[7,4,5,9]],['休息日',[]])
-const gifPaths=["videos/3666-rjiM4L3.gif","videos/0577-T0yTjgW.gif","videos/0289-SpYC0Kp.gif","videos/0603-67n3r98.gif","videos/0334-DsgkuIt.gif","videos/0200-dU605di.gif","videos/0198-RVwzP10.gif","videos/0180-hvV79Si.gif","videos/0292-C0MA9bC.gif","videos/0233-ZfyAGhK.gif","videos/0294-NbVPDMW.gif","videos/0739-10Z2DXU.gif","videos/1459-rR0LJzx.gif","videos/0599-Zg3XY7P.gif","videos/0585-my33uHU.gif","videos/1760-yn8yg1r.gif","videos/2141-rjtuP6X.gif","videos/0025-EIeI8Vf.gif","videos/0031-25GPyDY.gif","videos/0313-slDvUAU.gif","videos/3119-75Bgtjy.gif","videos/3013-u0cNiij.gif","videos/0276-iny3m5y.gif","videos/0464-CosupLu.gif","videos/0662-I4hDWkc.gif","videos/0003-1ZFqTDN.gif","videos/0274-TFqbd8t.gif","videos/0630-RJgzwny.gif","videos/3645-rmEukuS.gif","videos/0872-nCU1Ekp.gif"]
 gym[9]=['站姿绳索后束划船','肩背','2 组 × 12 次','面对绳索站稳，抬肘向后拉向上胸，控制还原。']
-moves[3]=['平板支撑转体','核心','2 组 × 每侧 5 次','从支撑位开始，保持躯干稳定，缓慢交替转向两侧。']
 moves[5]=['仰卧单车卷腹','核心','2 组 × 每侧 8 次','仰卧屈膝，转动躯干让肩靠向对侧膝盖，左右交替。']
-const catalog=new Map([...gym,...moves].map(([name],i)=>[name,i]))
-function groupOf(p){
- return ({胸肩:'胸部',肩背:'肩部',肱二头肌:'手臂',肱三头肌:'手臂',腿前侧:'臀腿',腿后侧:'臀腿',小腿:'臀腿',热身:'有氧',恢复:'有氧'})[p]||p
+// id, muscle group, primary, secondary, name, optional tip and dose
+const records=[["858","有氧","心肺","臀腿","跑步机快走"],
+["463","胸部","胸肌中部","三头、前肩","坐姿器械推胸"],
+["223","胸部","胸肌中部","三头、前肩","哑铃卧推"],
+["427","肩部","前肩","中肩、三头","坐姿器械推肩"],
+["674","肩部","中肩","斜方肌","哑铃侧平举"],
+["839","三头","上臂后侧","","绳索下压"],
+["871","背部","背阔肌","二头","高位下拉"],
+["634","背部","中背","背阔肌、二头","坐姿绳索划船"],
+["490","背部","背阔肌","中背、二头","单臂哑铃划船"],
+["128","肩部","后肩","中背","站姿绳索后束划船"],
+["225","二头","上臂前侧","前臂","哑铃弯举"],
+["419","腿部","大腿前侧","臀大肌","器械腿举"],
+["800","腿部","大腿后侧","臀大肌","哑铃直腿硬拉"],
+["652","腿部","大腿后侧","","坐姿腿弯举"],
+["417","腿部","大腿前侧","","坐姿腿屈伸"],
+["304","腿部","大腿前侧","臀大肌","哑铃高脚杯深蹲"],
+["261","有氧","心肺","臀腿","椭圆机"],
+["44","胸部","胸肌中部","三头、前肩","杠铃卧推"],
+["45","二头","上臂前侧","前臂","杠铃弯举"],
+["311","二头","肱肌、前臂","二头","哑铃锤式弯举"],
+["346","胸部","上胸","前肩、三头","上斜哑铃卧推","躺稳上斜凳，从上胸两侧推起，再慢慢落下。"],
+["199","胸部","下胸","三头、前肩","下斜哑铃卧推","固定双脚，哑铃从胸下侧推起，控制回落。"],
+["228","胸部","胸肌中部","前肩","平板哑铃飞鸟","肘微弯，双臂沿弧线展开，再抱回胸前。"],
+["80","背部","中背","背阔肌、二头","杠铃俯身划船","屈髋俯身，躯干保持稳定，杠铃拉向腹部。"],
+["804","背部","背阔肌","大圆肌","绳索直臂下压","肘微弯，双手从前上方沿弧线拉向大腿。"],
+["85","背部","中背","后肩、二头","双哑铃俯身划船","俯身保持背部平直，双肘向后拉，再缓慢还原。"],
+["245","肩部","前肩","中肩、三头","坐姿哑铃推肩","背靠椅背，从肩侧推起哑铃，再缓慢放下。"],
+["292","肩部","前肩","上胸","哑铃前平举","肘微屈，交替将哑铃向前举至肩高。"],
+["596","肩部","后肩","中背","哑铃反向飞鸟","胸靠斜凳，肘微屈，向两侧打开手臂再合拢。"],
+["755","二头","上臂前侧","前臂","绳索弯举","面对低位滑轮，固定上臂，屈肘提起握把。"],
+["182","二头","上臂前侧","肱肌","哑铃集中弯举","坐稳，上臂抵大腿内侧，单手弯举，两边轮换。"],
+["561","二头","上臂前侧","肱肌","曲杠牧师凳弯举","上臂贴垫，屈肘举起曲杠，缓慢回落。"],
+["127","三头","三头长头","","绳索过顶臂屈伸","背对滑轮，上臂保持稳定，从头后伸直前臂。"],
+["835","三头","上臂后侧","","哑铃俯身臂屈伸","单手扶凳，上臂贴近躯干，向后伸肘再还原。"],
+["255","三头","上臂后侧","","曲杠仰卧臂屈伸","仰卧固定上臂，屈肘让曲杠接近额头，再伸肘。"],
+["172","三头","上臂后侧","胸肌、前肩","窄握杠铃卧推","双手约肩宽，肘靠近躯干，杠铃降向胸前再推起。"],
+["467","三头","上臂后侧","","器械臂屈伸","坐稳，上臂贴垫，伸肘推开握把再还原。"],
+["49","臀部","臀大肌","大腿后侧","杠铃臀桥","屈膝仰卧，固定髋部杠铃，收臀抬髋再还原。"],
+["52","臀部","臀大肌","大腿后侧","杠铃臀推","上背靠凳，双脚踩稳，抬髋至躯干与大腿成线。"],
+["828","臀部","臀中肌","臀小肌","器械髋外展","坐稳，双膝向外推开靠垫，控制回收。"],
+["512","臀部","臀大肌","大腿后侧","绳索后踢腿","固定脚踝，扶稳支架，从髋部向后伸腿，避免塌腰。"],
+["250","臀部","臀大肌","大腿前侧","哑铃登阶","单脚踩实台面，前腿发力站上台面，缓慢下台。"],
+["241","臀部","臀大肌","大腿前侧","哑铃反向箭步蹲","后撤一步屈膝下蹲，前脚踩稳站起，左右交替。"],
+["636","腿部","小腿比目鱼肌","腓肠肌","器械坐姿提踵","前脚掌踩稳，抬起脚跟，稍停再慢慢下放。"],
+["113","核心","腹直肌","侧腹","绳索跪姿卷腹","跪姿握绳，收腹将肋骨靠向骨盆，双臂不主动拉绳。"],
+["321","核心","髋屈肌","腹直肌","悬垂举腿","稳定悬垂，控制双腿抬起并轻收骨盆，避免摆动。"],
+["247","核心","侧腹","腰方肌","哑铃体侧屈","单手持铃，躯干向持铃侧倾，再回到直立，换侧重复。"],
+["3","核心","腹直肌","背阔肌","跪姿健腹轮","跪姿收腹，向前推出到能稳定腰背的位置再拉回。"],
+["760","核心","侧腹","肩部","绳索伐木","双手握高位把手，斜向对侧髋部拉动，双脚随身体转动。"],
+["275","核心","髋屈肌","腹直肌","平凳仰卧举腿","仰卧扶稳凳沿，双腿抬起再缓慢下放，避免腰背拱起。"],
+["89","有氧","心肺","大腿前侧","固定单车","调整座椅，保持均匀踏频。","10 分钟"],
+["619","有氧","心肺","背部、臀腿","划船机","先蹬腿，再伸髋拉手柄，回程反向进行。","5 分钟"],
+["749","有氧","心肺","臀腿","登阶机","脚掌踩实台阶，身体稳定，交替迈步。","5 分钟"],
+["615","有氧","心肺","小腿","跳绳","手腕带动绳子，轻跳轻落。","30 秒"],
+["95","腿部","大腿前侧","臀大肌","徒手深蹲"],
+["109","臀部","臀大肌","大腿后侧","臀桥"],
+["193","核心","核心稳定","髋屈肌","死虫式"],
+["546","核心","核心稳定","肩部","前臂平板支撑"],
+["575","胸部","胸肌","三头、前肩","标准俯卧撑"],
+["7","核心","侧腹","腹直肌","仰卧单车卷腹"],
+["190","核心","腹直肌","","仰卧卷腹"],
+["475","核心","核心稳定","髋屈肌","登山跑"],
+["694","臀部","臀大肌","大腿后侧","单腿臀桥"],
+["595","核心","腹直肌","髋屈肌","反向卷腹"]]
+const catalog=new Map(records.map(row=>[row[4],row]))
+gym[12][0]='哑铃直腿硬拉'
+moves[3]=['前臂平板支撑','核心','2 组 × 20 秒','双肘位于肩下，前臂和脚尖支撑，保持肩、髋、踝成一线。']
+for(const [id,part,main,aux,name,tip,dose] of records){
+ if(tip)gym.push([name,part,dose||(name.includes('单臂')||name.includes('后踢')||name.includes('反向箭步')||name.includes('体侧屈')?'2 组 × 每侧 8 次':'2 组 × 10 次'),tip])
 }
-
+for(const m of [...gym,...moves])if(catalog.has(m[0]))m[1]=catalog.get(m[0])[1]
+const groups=['胸部','背部','肩部','二头','三头','臀部','腿部','核心','有氧','自定义']
+const groupOf=n=>catalog.get(n)?.[1]||'自定义'
 function gear(n){
- const i=catalog.get(n)
- if(i===undefined)return '自定义'
- if(i>=20)return '徒手'
+ if(!catalog.has(n))return '自定义'
+ if(moves.some(m=>m[0]===n))return '徒手'
  if(n.includes('哑铃'))return '哑铃'
- if(n.includes('杠铃'))return '杠铃'
- return [5,6,7,9].includes(i)?'绳索':'器械'
+ if(/杠铃|曲杠/.test(n))return '杠铃'
+ if(/绳索|高位下拉/.test(n))return '绳索'
+ if(/健腹轮|跳绳|悬垂|牧师凳/.test(n))return '其他'
+ return '器械'
 }
-function filters(id,fn){return '<div class="fields">'+[['全部部位','胸部','背部','肩部','手臂','臀腿','核心','有氧'],['全部器材','哑铃','杠铃','绳索','器械','徒手','自定义']].map((a,i)=>'<select aria-label="'+a[0]+'" id="'+id+i+'" onchange="'+fn+'()">'+a.map((v,j)=>'<option value="'+(j?v:'')+'">'+v+'</option>').join('')+'</select>').join('')+'</div>'}
+function filters(id,fn){
+ const scene=id==='pick'?'<select aria-label="训练场景" id="pickScene" onchange="filterPool()"><option value="all">全部场景</option><option value="g">健身房</option><option value="h">徒手</option></select>':''
+ return '<div class="parts" id="'+id+'Tabs">'+['全部',...groups].map((g,i)=>'<button type="button" data-value="'+(i?g:'')+'" aria-pressed="'+(!i)+'">'+g+'</button>').join('')+'</div><input type="hidden" id="'+id+'0"><div class="fields">'+scene+'<select aria-label="器材" id="'+id+'1" onchange="'+fn+'()"><option value="">全部器材</option>'+['哑铃','杠铃','绳索','器械','徒手','其他','自定义'].map(g=>'<option>'+g+'</option>').join('')+'</select></div>'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.parts button')
+ if(!b)return
+ const id=b.parentNode.id.replace('Tabs','')
+ $(id+'0').value=b.dataset.value
+ if(id==='pick')filterPool();else search()
+})
+function highlight(id){
+ for(const b of $(id+'Tabs').children)b.setAttribute('aria-pressed',b.dataset.value===$(id+'0').value)
+}
 function matchMove(n,p,id){
- const g=gear(n),b=groupOf(p)
- return (!$ (id+0).value||$(id+0).value===b)&&(!$(id+1).value||$(id+1).value===g)&&(n+p+b+g).includes($(id).value.trim())
+ const g=gear(n),b=groupOf(n),row=catalog.get(n)
+ return (!$(id+0).value||$(id+0).value===b)&&(!$(id+1).value||$(id+1).value===g)&&(n+p+b+g+(row?row[2]+row[3]:'')+(['二头','三头'].includes(b)?'手臂':'')).includes($(id).value.trim())
 }
-
-
+function grouped(entries,draw){
+ return groups.map(g=>{
+ const list=entries.filter(m=>groupOf(m.name)===g)
+ return list.length?'<h3>'+g+' <span>'+list.length+'</span></h3>'+list.map(draw).join(''):''
+ }).join('')||'<p>没有匹配的动作，请换一个部位或器材。</p>'
+}
 function media(n){
- const i=catalog.get(n)
- if(i===undefined)return ''
- const path=gifPaths[i]
- return '<div class="demo"><a class="external" target="_blank" rel="noopener noreferrer" href="https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/'+path+'">▶　看'+(i===0?'上坡走':'动作')+' GIF ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/hasaneyldrm/exercises-dataset/blob/main/'+path+'">备用入口</a><small>© Gym visual — https://gymvisual.com/</small></div>'
+ const row=catalog.get(n)
+ if(!row)return ''
+ const [id,part,main,aux]=row
+ return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div><img loading="lazy" width="300" height="200" src="gifs/'+id+'.gif" alt="'+esc(n)+' · 真人动作示范" onerror="this.hidden=true;this.nextElementSibling.textContent=\'演示暂未加载，点击重试\'"><button onclick="toggleGif(this)">暂停</button></div>'
 }
+function toggleGif(b){
+ const pic=b.parentNode.querySelector('img'),still=b.parentNode.querySelector('canvas')
+ if(still){still.remove();pic.hidden=false;b.textContent='暂停';return}
+ if(pic.hidden){pic.hidden=false;pic.src=pic.src;b.textContent='暂停';return}
+ if(!pic.naturalWidth)return
+ const c=document.createElement('canvas');c.width=300;c.height=200
+ c.getContext('2d').drawImage(pic,0,0,300,200);pic.hidden=true;pic.after(c);b.textContent='播放'
+}
+
 let rotation=null,rotDraft=[],libraryMode=''
 try{rotation=JSON.parse(localStorage.getItem('pg-cycle')||'null')}catch{}
 function monday(){
@@ -330,7 +447,7 @@ function show(i){
  $('tools').hidden=i!==0;
  document.querySelectorAll('main').forEach((m,j)=>{m.hidden=i!==j;tabs[j].className=i===j?'on':''})
  if(i===0)render()
- if(i===1){libraryMode=mode;search()}else mark()
+ if(i===1){if(libraryMode!==mode){$('query0').value='';$('query1').value='';$('query').value=''}libraryMode=mode;search()}else mark()
  scrollTo(0,0)
 }
 tabs.forEach((b,i)=>b.onclick=()=>{if(!i)current();show(i)})
@@ -338,7 +455,7 @@ for(const k of ['g','h'])$(k).onclick=()=>changeMode(k)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==date.toDateString()){current();applyRotation();render()}})
 function mark(){for(const k of ['g','h'])$(k).className=k===mode?'on':''}
 function card([name,part,reps,tip,rest],button=''){
- return '<article><details><summary>'+esc(name)+'<small>'+esc(part)+'　·　'+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></summary>'+media(name)+'<p>'+esc(tip)+'</p>'+(rest?'<button class="rest" onclick="restFor('+rest+')">开始休息 '+rest+' 秒</button>':'')+'</details>'+button+'</article>'
+ return '<article class="exercise"><header><div><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></div>'+button+'</header>'+media(name)+'<p>'+esc(tip)+'</p>'+(rest?'<button class="rest" onclick="restFor('+rest+')">开始休息 '+rest+' 秒</button>':'')+'</article>'
 }
 function render(){
  cycleStatus()
@@ -353,7 +470,7 @@ function render(){
   $('hero').innerHTML='<section><div><small>'+ (day===today?'今日计划':'本周计划')+' / '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日</small><h1>'+title+'</h1><span>'+(n?(count===n?'训练完成！':'已完成 '+count+' / '+n+' 项'):'给身体放一天假')+'</span></div>'+(n?'<div id="ring" style="--p:'+count/n*100+'%"><b>'+Math.round(100*count/n)+'%</b></div>':'')+'</section>'
  }
  progress()
- $('list').innerHTML=ids.length?'<h2>动作清单　<small>点名称看要点</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
+ $('list').innerHTML=ids.length?'<h2>动作清单　<small>点圆圈完成打卡</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
  document.querySelectorAll('.check').forEach((b,i)=>{
   const k=keys[i]
   function update(){b.textContent=checks[k]?'✓':'○';b.classList.toggle('done',!!checks[k]);b.setAttribute('aria-pressed',!!checks[k])}
@@ -364,9 +481,9 @@ function search(){
  for(const k of ['g','h'])$(k).className=libraryMode===k?'on':''
  const custom=[]
  for(const p of saved)for(const d of p.days)for(const m of d.items)if(![...gym,...moves,...custom].some(a=>a[0]===m.name))custom.push([m.name,m.part,dose(m),m.tip,m.rest])
- const all=$('query1').value||$('query').value.trim()||$('query0').value
- const arr=(all?[...gym,...moves]:libraryMode==='g'?gym:moves).concat(custom).filter(m=>matchMove(m[0],m[1],'query'))
- $('results').innerHTML='<h2>'+(all?'全部场景':libraryMode==='g'?'健身房':'徒手')+' · '+arr.length+' 个动作</h2>'+([...new Set(arr.map(m=>groupOf(m[1])))].map(b=>'<h3>'+esc(b)+'</h3>'+arr.filter(m=>groupOf(m[1])===b).map(m=>card(m)).join('')).join('')||'<p>没有匹配动作，请调整筛选。</p>')
+ highlight('query')
+ const arr=(libraryMode==='g'?gym:moves).concat(custom).filter(m=>matchMove(m[0],m[1],'query')).map(row=>({name:row[0],row}))
+ $('results').innerHTML='<h2>'+(libraryMode==='g'?'健身房':'徒手')+' · '+arr.length+' 个动作</h2>'+grouped(arr,m=>card(m.row))
 }
 $('query').oninput=search
 let duration=60,left=60,end=0
