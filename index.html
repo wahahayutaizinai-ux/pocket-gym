@@ -72,9 +72,23 @@ dialog input,dialog select,textarea{font-size:16px;color:#15241f}
 #editDays button{padding:0}.row{flex-wrap:wrap}.row button:disabled{opacity:.35}
 #flash{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#15241f;color:white;border-radius:12px;padding:12px;z-index:10;width:max-content;max-width:90%}
 details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
+
+.roundLine{display:flex;align-items:center;gap:12px;margin:14px 3px 0;font-size:13px;color:#43554d}
+.roundLine progress{accent-color:#436640;height:8px;flex:1;min-width:0}
+#box .saveBottom{position:sticky;bottom:0;box-shadow:0 6px 12px #15241f15;margin:8px 0}
+#box input{scroll-margin-bottom:70px}
+#weekly[hidden],#days:empty{display:none}
+.actions,.spread{margin:10px 0}.spread{justify-content:space-between;font-size:14px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.calendar button{padding:0;min-width:0}.calendar button:disabled{color:#54645b;background:#e8ede4}
+#hero section>div:first-child{min-width:0}#hero small{display:block}
+.upcoming{margin:12px 3px;font-size:14px}
+#hero .fields{margin-bottom:12px}
+#box .fields button,.actions button{padding:0 5px}
+#editDays{margin:10px 0}
 </style>
 <div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="edit()">编辑</button><button onclick="sharePlan()">分享</button><button aria-label="管理计划" onclick="manage()">•••</button></div>
-<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
+<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="fields actions"><button class="soft" onclick="planModes()" id="kind"></button><button class="soft" onclick="stats()">打卡日历 · 统计</button></div><div id="weekly" class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
 <main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>从动作卡开始休息时，倒计时会显示在底栏。加减时间只影响本次休息。</p></main>
 <footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>真人演示采用 Free Exercise DB 的两张关键姿势图循环播放，画面间隔不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
@@ -105,11 +119,13 @@ function persist(arr){
  catch{alert('本机存储不可用或已满，计划未保存。请先导出备份。');return false}
 }
 function options(){
+ $('kind').textContent=currentPlan().flow?'自定义循环 ▾':'固定周计划 ▾'
  $('plans').innerHTML='<option value="">'+basePlan(mode).name+'</option>'+saved.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')
  $('plans').value=active
 }
 function choose(id){
- active=id;mode=currentPlan().mode;save('pg-mode',mode);save('pg-active',id);$('query').value='';show(0)
+ undoStep=null
+ if(currentPlan().flow)day=today;active=id;mode=currentPlan().mode;save('pg-mode',mode);save('pg-active',id);$('query').value='';show(0)
 }
 $('plans').onchange=e=>choose(e.target.value)
 function modal(title,html,back='box.close()'){
@@ -117,9 +133,45 @@ function modal(title,html,back='box.close()'){
  if(!box.open)box.showModal()
  box.scrollTop=0
 }
+function newLoop(copy=false){
+ draft=clone(currentPlan());source='';changed=true;ed=0
+ draft.flow='task'
+ draft.name=copy?draft.name.slice(0,24)+' 循环':'我的循环'
+ if(!copy)draft.days=Array.from({length:3},emptyDay)
+ editor()
+}
+function emptyDay(){return {title:'休息日',target:'',items:[]}}
+function resizeDays(n){
+ const a=draft.days
+ if(n<a.length&&a.slice(n).some(d=>d.items.length)&&!confirm('缩短后将移除末尾的训练日，继续？'))return editor()
+ while(a.length<n)a.push(emptyDay())
+ a.length=n;ed=Math.min(ed,n-1);changed=true;editor()
+}
+function moveDay(i){
+ draft.days.splice(i,0,draft.days.splice(ed,1)[0]);ed=i;changed=true;editor()
+}
+function setRest(){
+ if(draft.days[ed].items.length&&!confirm('清空当天动作并设为休息日？'))return editor()
+ draft.days[ed]={...emptyDay(),token:draft.days[ed].token};changed=true;editor()
+}
+function loopFields(){
+ if(!draft.flow)return ''
+ const nums=draft.days.map((_,i)=>i+1)
+ const select=(values,n)=>values.map(x=>'<option '+(x===n?'selected':'')+'>'+x+'</option>').join('')
+ return '<div class="fields"><label>周期天数<select onchange="resizeDays(+this.value)">'+select(Array.from({length:30},(_,i)=>i+1),nums.length)+'</select></label>'+
+ '<label>推进方式<select onchange="draft.flow=this.value;changed=true"><option value="task">完成后推进</option><option value="date" '+(draft.flow==='date'?'selected':'')+'>自然日期</option></select></label></div>'+
+ '<p>自然日期每天换一天。完成后推进会等你打卡，休息日可手动结束。空白日视为休息日。</p>'+
+ '<label>把当前 Day '+(ed+1)+' 移到第几天<select onchange="moveDay(+this.value-1)">'+select(nums,ed+1)+'</select></label>'
+}
+
+function planModes(){
+ modal('计划模式','<button class="primary block" onclick="newLoop()">＋ 自定义循环 · 1–30 天</button>'+
+ (!currentPlan().flow?'<button class="soft block" onclick="newLoop(true)">用当前周计划创建循环副本</button>':'')+
+ '<button class="soft block" onclick="edit(true)">＋ 固定周计划</button><p>已保存的计划可从首页下拉框切换。固定周计划支持多周自动轮换。</p>')
+}
 function manage(){
  modal('我的计划','<p>计划和打卡保存在当前浏览器。换设备前，可逐份分享或导出。</p>'+
- '<button class="primary block" onclick="edit(true)">＋ 新建空白计划</button><button class="soft block" onclick="edit(false,true)">复制当前计划</button><button class="soft block" onclick="preview(classic)">恢复原版徒手周计划副本</button>'+
+ '<button class="primary block" onclick="edit(true)">＋ 新建固定周计划</button><button class="soft block" onclick="newLoop()">＋ 自定义循环计划</button><button class="soft block" onclick="edit(false,true)">复制当前计划</button><button class="soft block" onclick="preview(classic)">恢复原版徒手周计划副本</button>'+
  '<button class="soft block" onclick="exportFile()">导出当前计划</button><label>从文件导入副本<input type="file" accept=".json,application/json" onchange="readFile(this.files[0])"></label>'+
  '<button class="soft block" onclick="box.close();choose(\'\')">切回默认计划（保留自建计划）</button>'+
  (active?'<button class="danger block" onclick="removePlan()">删除当前计划</button>':''))
@@ -128,8 +180,8 @@ function removePlan(){
  if(confirm('删除「'+currentPlan().name+'」？请先确认已备份。')&&persist(saved.filter(p=>p.id!==active))){box.close();choose('')}
 }
 function edit(blank=false,copy=false){
- draft=clone(currentPlan());source=blank||copy?'':active;ed=day;changed=false
- if(blank){draft.name='我的训练';draft.days=Array.from(labels,()=>({title:'休息日',items:[]}))}
+ draft=clone(currentPlan());draft.originalFlow=draft.flow;source=blank||copy?'':active;ed=draft.flow?slot(runFor(currentPlan())):day;changed=false
+ if(blank){delete draft.flow;ed=today;draft.name='我的训练';draft.days=Array.from(labels,()=>({title:'休息日',items:[]}))}
  else if(!source)draft.name=active?draft.name.slice(0,24)+' 副本':(mode==='g'?'我的健身房':'我的徒手训练')
  editor()
 }
@@ -141,19 +193,21 @@ function field(label,key,value,max=32,type='text'){
 }
 function editor(scroll=0){
  const d=draft.days[ed]
- modal(source?'编辑计划':'新计划','<button class="primary block" onclick="commitDraft()">保存整周计划</button>'+
- field('计划名称','planName',draft.name,32)+'<div id="editDays">'+Array.from(labels,(l,i)=>'<button class="'+(i===ed?'on':'soft')+'" onclick="ed='+i+';editor()">'+l+'</button>').join('')+'</div>'+
- field('周'+labels[ed]+' · 训练主题','title',d.title,32)+
+ modal(source?'编辑计划':'新计划','<button class="primary block" onclick="commitDraft()">保存计划</button>'+
+ field('计划名称','planName',draft.name,32)+loopFields()+'<div id="editDays">'+Array.from(draft.flow?draft.days.map((_,i)=>i+1):labels,(l,i)=>'<button class="'+(i===ed?'on':'soft')+'" onclick="ed='+i+';editor()">'+l+'</button>').join('')+'</div>'+
+ field((draft.flow?'Day '+(ed+1):'周'+labels[ed])+' · 训练主题','title',d.title,32)+
+ field('目标肌群（可选）','target',d.target||'',48)+
+ (draft.flow?'<div class="fields"><button class="'+(d.items.length?'on':'soft')+'" onclick="picker()">训练日</button><button class="'+(!d.items.length?'on':'soft')+'" onclick="setRest()">休息日</button></div>':'')+
  '<button class="soft block" onclick="picker()">＋ 选动作 / 自定义</button>'+
  d.items.map((m,i)=>'<div class="item" data-i="'+i+'"><div class="row"><strong>'+esc(m.name)+'</strong><button aria-label="上移" '+(!i?'disabled':'')+' onclick="moveItem('+i+',-1)">↑</button><button aria-label="下移" '+(i===d.items.length-1?'disabled':'')+' onclick="moveItem('+i+',1)">↓</button><button class="danger" onclick="moveItem('+i+',0)">移除</button></div><div class="fields">'+field('组数','sets',m.sets,2,'numeric')+field('每组次数或时长','reps',m.reps,32)+'</div><div class="fields">'+field('重量 kg（可空）','kg',m.kg,7,'decimal')+field('组间休息秒数','rest',m.rest,4,'numeric')+'</div><details><summary>名称、部位及要点</summary>'+field('动作名称','name',m.name)+field('部位','part',m.part,20)+field('动作要点','tip',m.tip,240)+'</details></div>').join('')+
- (d.items.length?'<button class="primary block" onclick="commitDraft()">保存整周计划</button>':'<p>没有动作的日期为休息日。</p>'),'quit()')
+ (d.items.length?'':'<p>没有动作的日期为休息日。</p>')+'<button class="primary block saveBottom" onclick="commitDraft()">保存计划</button>','quit()')
  box.scrollTop=scroll
 }
 box.addEventListener('input',e=>{
  let k=e.target.dataset.key;if(!k)return
  changed=true
  if(k==='planName')draft.name=e.target.value
- else if(k==='title')draft.days[ed].title=e.target.value
+ else if(k==='title'||k==='target')draft.days[ed][k]=e.target.value
  else{let row=e.target.closest('.item');draft.days[ed].items[row.dataset.i][k]=e.target.value;if(k==='name')row.querySelector('strong').textContent=e.target.value}
 })
 function moveItem(i,delta){
@@ -188,13 +242,13 @@ function addItem(i){
 function clean(p){
  function str(s,n,optional=false){if(typeof s!=='string'||s.length>n||(!optional&&!s.trim()))throw Error('请填写名称、部位和每组次数或时长');return s.trim()}
  function num(x,min,max){if(!/^\d+$/.test(String(x))||+x<min||+x>max)throw Error('组数应为 1–99，休息应为 0–3600 秒');return +x}
- if(!['g','h'].includes(p.mode)||!Array.isArray(p.days)||p.days.length!==7)throw Error('需要完整的一周计划')
- return {name:str(p.name,32),mode:p.mode,days:p.days.map((d,i)=>{
+ if(!['g','h'].includes(p.mode)||!Array.isArray(p.days)||(p.flow?(!['date','task'].includes(p.flow)||p.days.length<1||p.days.length>30):p.days.length!==7))throw Error('请检查周期天数与推进方式')
+ return {flow:p.flow||undefined,name:str(p.name,32),mode:p.mode,days:p.days.map((d,i)=>{
  if(!Array.isArray(d.items)||d.items.length>30)throw Error('每天最多 30 个动作')
- try{return {title:d.items.length?str(d.title,32):'休息日',items:d.items.map(m=>{
+ try{return {target:str(d.target??'',48,true),title:d.items.length?str(d.title,32):'休息日',items:d.items.map(m=>{
  if(typeof m.kg!=='string'||!/^([0-9]{1,4}([.][0-9]{1,2})?)?$/.test(m.kg))throw Error('重量请填写非负数字，最多两位小数')
  return {name:str(m.name,32),part:str(m.part,20),tip:str(m.tip,240,true),sets:num(m.sets,1,99),reps:str(m.reps,32),kg:m.kg,rest:num(m.rest,0,3600)}
- })}}catch(e){throw Error('周'+labels[i]+'：'+e.message)}
+ })}}catch(e){throw Error((p.flow?'Day '+(i+1):'周'+labels[i])+'：'+e.message)}
  })}
 }
 function uniqueName(s,id){
@@ -204,21 +258,29 @@ function uniqueName(s,id){
 }
 function commitDraft(){
  let p;try{p=clean(draft)}catch(e){return alert(e.message)}
+ if(p.flow)p.days.forEach((d,i)=>d.token=source&&draft.days[i].token||uid())
  p.id=source||uid();p.name=uniqueName(p.name,p.id)
- if(persist(source?saved.map(x=>x.id===source?p:x):[...saved,p])){box.close();day=ed;choose(p.id);flash('已保存 · '+p.name)}
+ if(persist(source?saved.map(x=>x.id===source?p:x):[...saved,p])){
+  if(p.flow&&source&&book.runs[source]){
+   const r=book.runs[source]
+   delete r.order
+   if(draft.flow!==draft.originalFlow)r.due=civil()
+   writeBook()
+  }
+  box.close();day=p.flow?today:ed;choose(p.id);flash('已保存 · '+p.name)}
 }
 function exportFile(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(clean(currentPlan()),null,2)],{type:'application/json'}));a.download='pocket-gym.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 async function readFile(f){
  if(!f)return
- try{if(f.size>500000)throw Error();preview(JSON.parse(await f.text()))}catch{alert('文件过大或格式不正确，原计划未改变。')}
+ try{if(f.size>4000000)throw Error();preview(JSON.parse(await f.text()))}catch{alert('文件过大或格式不正确，原计划未改变。')}
 }
 let incoming,link
 function preview(p){
  incoming=clean(p)
  modal('收到一份计划','<h2>'+esc(incoming.name)+'</h2><p>保存为本机副本后可独立修改，不影响原计划。</p><button class="primary block" onclick="acceptPlan()">保存为我的计划</button>'+
- incoming.days.map((d,i)=>'<div class="item"><b>周'+labels[i]+' · '+esc(d.title)+'</b><p>'+d.items.map(m=>esc(m.name+' · '+dose(m)+' · 休息 '+m.rest+' 秒')).join('<br>')+'</p></div>').join(''))
+ incoming.days.map((d,i)=>'<div class="item"><b>'+(incoming.flow?'Day '+(i+1):'周'+labels[i])+' · '+esc(d.title)+' '+esc(d.target)+'</b><p>'+d.items.map(m=>esc(m.name+' · '+dose(m)+' · 休息 '+m.rest+' 秒')).join('<br>')+'</p></div>').join(''))
 }
 function acceptPlan(){
  const p={...incoming,id:uid(),name:uniqueName(incoming.name,'')}
@@ -253,7 +315,7 @@ async function receive(){
  if(s[0]==='z'){
  const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(),parts=[]
  let total=0
- while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>500000){reader.cancel();throw Error()}parts.push(value)}
+ while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>4000000){reader.cancel();throw Error()}parts.push(value)}
  bytes=await new Blob(parts).arrayBuffer()
  }
  preview(JSON.parse(new TextDecoder().decode(bytes)))
@@ -412,7 +474,7 @@ function monday(){
 function weekIndex(){return Math.max(0,Math.floor((monday()-rotation.start)/604800000))%rotation.ids.length}
 function refName(id){return ['g','h'].includes(id)?basePlan(id).name:saved.find(p=>p.id===id)?.name}
 function applyRotation(){
- if(!rotation)return
+ if(!rotation||currentPlan().flow)return
  if(!rotation.ids.every(refName)){rotation=null;save('pg-cycle','null');flash('循环中的计划已删除，请重新设置');return}
  const id=rotation.ids[weekIndex()]
  active=id.length===1?'':id;mode=active?currentPlan().mode:id
@@ -424,7 +486,7 @@ function schedule(){
  cycleRows()
 }
 function cycleRows(){
- $('rows').innerHTML=rotDraft.map((id,i)=>'<div class="row"><b>第 '+(i+1)+' 周</b><select style="flex:1" onchange="rotDraft['+i+']=this.value">'+['g','h',...saved.map(p=>p.id)].map(x=>'<option value="'+x+'" '+(id===x?'selected':'')+'>'+esc(refName(x))+'</option>').join('')+'</select><button '+(rotDraft.length===1?'disabled':'')+' onclick="rotDraft.splice('+i+',1);cycleRows()">移除</button></div>').join('')
+ $('rows').innerHTML=rotDraft.map((id,i)=>'<div class="row"><b>第 '+(i+1)+' 周</b><select style="flex:1" onchange="rotDraft['+i+']=this.value">'+['g','h',...saved.filter(p=>!p.flow).map(p=>p.id)].map(x=>'<option value="'+x+'" '+(id===x?'selected':'')+'>'+esc(refName(x))+'</option>').join('')+'</select><button '+(rotDraft.length===1?'disabled':'')+' onclick="rotDraft.splice('+i+',1);cycleRows()">移除</button></div>').join('')
 }
 function appendWeek(){if(rotDraft.length>=12)return alert('最多可循环 12 周');rotDraft.push(rotDraft.at(-1));cycleRows()}
 function beginCycle(){rotation={ids:rotDraft.slice(),start:monday()};save('pg-cycle',JSON.stringify(rotation));box.close();applyRotation();show(0)}
@@ -441,6 +503,138 @@ function changeMode(k){
 }
 
 $('filter').innerHTML=filters('query','search')
+// Local civil days keep calendar arithmetic independent of daylight saving.
+function civil(d=new Date()){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
+const stamp=n=>new Date(n*86400000).toISOString().slice(0,10)
+let book={runs:{},log:{}}
+try{book=JSON.parse(localStorage.getItem('pg-history-v2')||'null')||book}catch{}
+function writeBook(){
+ try{localStorage.setItem('pg-history-v2',JSON.stringify(book));return true}
+ catch{alert('存储已满，本次操作未保存。请释放空间后刷新。');location.reload();throw Error('存储失败')}
+}
+function runFor(p){
+ const now=civil(),n=p.days.length
+ let r=book.runs[p.id]
+ if(!r)r=book.runs[p.id]={round:1,pos:0,due:now}
+ const before=JSON.stringify(r)
+ if(r.pos>=n){r.pos=0;r.round++;delete r.order}
+ if(p.flow==='date'&&now>r.due){
+  const steps=r.pos+now-r.due
+  if(steps>=n)delete r.order
+  r.round+=Math.floor(steps/n);r.pos=steps%n;r.due=now
+ }
+ if(!r.init||before!==JSON.stringify(r)){r.init=true;writeBook()}
+ return r
+}
+function slot(r,i=r.pos){return r.order?.[i]??i}
+function loopKey(p,r){return p.id+':'+r.round+':'+(p.days[slot(r)].token||slot(r))}
+function goNext(p,r){
+ r.due=civil()+(p.flow==='date'?1:0)
+ if(++r.pos===p.days.length){r.round++;r.pos=0;delete r.order}
+}
+let undoStep
+function undoLast(){
+ if(!undoStep||undoStep.id!==active||undoStep.when!==civil())return
+ const {run,key,k}=undoStep
+ book.runs[active]=run
+ delete book.log[key].done[k]
+ undoStep=null
+ writeBook();show(0)
+}
+function actionMenu(){
+ modal('调整本次训练','<p>临时休息保留当前任务到明天。顺延会在原定日期和今天中较晚的一天上再加一天。跳过保留已打卡动作。</p>'+
+ '<button class="soft block" onclick="act(1)">临时休息 · 明天再练</button>'+
+ '<button class="soft block" onclick="act(2)">顺延一天</button>'+
+ '<button class="soft block" onclick="act(3)">提前训练 · 今天开始</button>'+
+ '<button class="soft block" onclick="box.close();edit()">调整训练顺序</button>'+
+ '<button class="danger block" onclick="act(4)">跳过当前 Day</button>')
+}
+function act(type){
+ undoStep=null
+ const p=currentPlan(),r=runFor(p),now=civil(),d=p.days[slot(r)]
+ if(type===4&&!confirm('跳过 Day '+(r.pos+1)+'？'))return
+ if(type===1)r.due=Math.max(now+1,r.due)
+ if(type===2)r.due=Math.max(now,r.due)+1
+ if(type===3){
+  if(r.due<=now&&d.items.length){
+   const next=p.days.findIndex((_,i)=>i>r.pos&&p.days[slot(r,i)].items.length)
+   if(next<0)return alert('本轮没有后续训练日。完成当前训练后可开启下一轮。')
+   if(!confirm('提前练「'+p.days[slot(r,next)].title+'」，当前训练与它交换位置，仅本轮生效。'))return
+   const order=r.order??=p.days.map((_,i)=>i)
+   const tmp=order[next];order[next]=order[r.pos];order[r.pos]=tmp
+  }
+  if(!d.items.length){
+   let gap=1
+   while(gap<=p.days.length&&!p.days[r.pos+gap<p.days.length?slot(r,r.pos+gap):(r.pos+gap)%p.days.length].items.length)gap++
+   if(gap>p.days.length)return alert('此计划没有训练日')
+   while(gap--)goNext(p,r)
+  }
+  r.due=now
+ }
+ if(type===4||type===5)goNext(p,r)
+ writeBook();box.close();show(0)
+}
+function upcoming(p,i,r,waiting){
+ for(let j=waiting?0:1;j<=p.days.length;j++){
+  const k=(i+j)%p.days.length
+  let d=p.days[r&&i+j<p.days.length?slot(r,k):k]
+  if(!r&&rotation&&rotation.ids[weekIndex()]===(active||mode)&&i+j>=7){
+   const ref=rotation.ids[(weekIndex()+1)%rotation.ids.length]
+   d=(saved.find(x=>x.id===ref)||basePlan(ref)).days[k]
+  }
+  if(d.items.length)return '下次 · '+(p.flow?'Day '+(k+1):'周'+labels[k])+' '+esc(d.title)+' · '+esc(d.items[0].name)+(d.items.length>1?' 等 '+d.items.length+' 项':'')
+ }
+ return '暂无训练安排'
+}
+function legacyRows(){
+ const rows=[]
+ for(const [k,v] of Object.entries(checks)){
+  if(!v)continue
+  const m=k.match(/^([^:]*?)(Sun|Mon|Tue|Wed|Thu|Fri|Sat) ([A-Z][a-z]{2} \d{2} \d{4})-(.*)$/)
+  if(!m)continue
+  const when=civil(new Date(m[3]))
+  if(Number.isFinite(when))rows.push({when,title:'旧版 · 计划日期',name:m[4],id:m[1],session:m[1]+when})
+ }
+ return rows
+}
+function historyRows(){
+ const rows=legacyRows()
+ for(const [session,e] of Object.entries(book.log))
+  for(const a of Object.values(e.done))rows.push({...a,session,title:e.title,id:e.id,round:e.round})
+ return rows
+}
+let period='week',anchor,roundView
+function stats(){
+ anchor=civil();period='week'
+ const p=currentPlan();roundView=p.flow?runFor(p).round:1
+ drawStats()
+}
+function drawStats(step=0){
+ const p=currentPlan(),loop=!!p.flow,d=new Date(anchor*86400000)
+ if(period==='round')roundView=Math.max(1,Math.min(runFor(p).round,roundView+step))
+ else if(period==='week')anchor+=7*step
+ else anchor=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+step,1)/86400000
+ const first=period==='week'?anchor-((anchor+3)%7+7)%7:anchor
+ const end=period==='week'?first+7:Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+step+1,1)/86400000
+ const rows=historyRows().filter(a=>period==='round'?a.id===p.id&&a.round===roundView:a.when>=first&&a.when<end).sort((a,b)=>b.when-a.when)
+ const days=new Set(rows.map(a=>a.when))
+ const label=period==='round'?'第 '+roundView+' 轮':period==='week'?stamp(first)+' 至 '+stamp(end-1):stamp(first).slice(0,7)
+ const buttons=['自然周','自然月','循环轮次'].slice(0,loop?3:2).map((x,i)=>{
+  const k=['week','month','round'][i]
+  return '<button class="'+(period===k?'on':'soft')+'" onclick="switchStats('+i+')">'+x+'</button>'
+ }).join('')
+ let grid=''
+ if(period!=='round'){
+  grid='<div class="calendar">'+[...labels].map(x=>'<small>'+x+'</small>').join('')+'<i></i>'.repeat(((first+3)%7+7)%7)
+  for(let n=first;n<end;n++)grid+='<button '+(days.has(n)?'class="primary" onclick="document.getElementById(\'log'+n+'\').scrollIntoView({block:\'center\'})"':'disabled')+'>'+Number(stamp(n).slice(-2))+'</button>'
+  grid+='</div>'
+ }
+ modal('打卡与统计','<div class="fields">'+buttons+'</div><div class="row spread"><button onclick="drawStats(-1)">‹</button><b>'+label+'</b><button onclick="drawStats(1)">›</button></div>'+
+ '<p>'+(period==='round'?esc(p.name):'所有计划')+' · 训练 '+days.size+' 天 · 打卡 '+rows.length+' 项</p>'+grid+
+ ([...days].map(n=>'<div class="item" id="log'+n+'"><b>'+stamp(n)+'</b>'+rows.filter(a=>a.when===n).map(a=>'<p>'+esc(a.title)+' · '+esc(a.name)+' '+esc(a.dose||'')+'</p>').join('')+'</div>').join('')||'<p>暂无打卡记录</p>')+
+ '<small>旧版仅保留计划日期。新记录按实际打卡日期统计。</small>')
+}
+function switchStats(i){period=['week','month','round'][i];anchor=civil();drawStats()}
 function current(){date=new Date();day=today=(date.getDay()+6)%7}
 current();applyRotation()
 function show(i){
@@ -458,23 +652,50 @@ function card([name,part,reps,tip,rest],button=''){
  return '<article class="exercise"><header><div><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></div>'+button+'</header>'+media(name)+'<p>'+esc(tip)+'</p>'+(rest?'<button class="rest" onclick="restFor('+rest+')">开始休息 '+rest+' 秒</button>':'')+'</article>'
 }
 function render(){
- cycleStatus()
- options()
- mark()
+ const p=currentPlan(),r=p.flow?runFor(p):null
+ $('weekly').hidden=!!r
+ if(!r)cycleStatus()
+ options();mark()
+ const now=civil(),waiting=r&&r.due>now
  const dates=Array.from({length:7},(_,i)=>new Date(date.getFullYear(),date.getMonth(),date.getDate()+i-today))
- $('days').innerHTML=dates.map((d,i)=>'<button class="'+(i===day?'on ': '')+(i===today?'today':'')+'" onclick="day='+i+';render()">'+(i===today?'今':'一二三四五六日'[i])+'<b>'+d.getDate()+'</b></button>').join('')
- const {title,items:ids}=currentPlan().days[day],d=dates[day],key=(active||mode)+d.toDateString()
+ if(r)day=r.pos
+ $('days').innerHTML=r?'':dates.map((d,i)=>'<button class="'+(i===day?'on ': '')+(i===today?'today':'')+'" onclick="day='+i+';render()">'+(i===today?'今':labels[i])+'<b>'+d.getDate()+'</b></button>').join('')
+ const {title,items:ids,target}=p.days[r?slot(r):day],d=dates[day],key=r?loopKey(p,r):(active||mode)+d.toDateString()
  const keys=ids.map((m,i)=>key+'-'+m.name+(active?'-'+ids.slice(0,i).filter(x=>x.name===m.name).length:''))
+ const done=k=>!!book.log[key]?.done[k]||!!checks[k]
+ const totalDays=p.days.filter(x=>x.items.length).length
+ const finished=r?p.days.filter((x,i)=>{
+  if(!x.items.length)return false
+  const base=p.id+':'+r.round+':'+(x.token||i)
+  return x.items.every((m,j)=>book.log[base]?.done[base+'-'+m.name+'-'+x.items.slice(0,j).filter(a=>a.name===m.name).length])
+ }).length:0
+ const label=r?'第 '+r.round+' 轮 · Day '+(day+1)+' / '+p.days.length+' · '+(p.flow==='date'?'按日期':'按完成'):(day===today?'今日计划':'本周计划')+' / '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日'
  function progress(){
-  const count=keys.filter(k=>checks[k]).length,n=ids.length
-  $('hero').innerHTML='<section><div><small>'+ (day===today?'今日计划':'本周计划')+' / '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日</small><h1>'+title+'</h1><span>'+(n?(count===n?'训练完成！':'已完成 '+count+' / '+n+' 项'):'给身体放一天假')+'</span></div>'+(n?'<div id="ring" style="--p:'+count/n*100+'%"><b>'+Math.round(100*count/n)+'%</b></div>':'')+'</section>'
+  const count=keys.filter(done).length,n=ids.length
+  $('hero').innerHTML='<section><div><small>'+label+'</small><h1>'+esc(title)+'</h1>'+(target?'<small>'+esc(target)+'</small>':'')+'<span>'+(waiting?stamp(r.due)+' 开始':n?(count===n?'训练完成！':'已完成 '+count+' / '+n+' 项'):'给身体放一天假')+'</span></div>'+(n?'<div id="ring" style="--p:'+count/n*100+'%"><b>'+Math.round(100*count/n)+'%</b></div>':'')+'</section>'+
+ (r&&totalDays?'<div class="roundLine"><progress max="'+totalDays+'" value="'+finished+'"></progress>本轮训练 '+finished+' / '+totalDays+' 天</div>':'')+
+ '<p class="upcoming">'+upcoming(p,day,r,waiting)+'</p>'+
+ (r?'<div class="fields"><button class="soft" onclick="actionMenu()">调整训练</button>'+
+ (waiting?'<button class="primary" onclick="act(3)">提前训练</button>':!n?'<button class="primary" onclick="act(5)">结束休息日</button>':count===n?'<button class="primary" onclick="act(5)">进入下一天</button>':'')+'</div>':'')
  }
  progress()
- $('list').innerHTML=ids.length?'<h2>动作清单　<small>点圆圈完成打卡</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
+ if(r&&undoStep?.id===active&&undoStep.when===now)$('hero').insertAdjacentHTML('beforeend','<button class="soft block" onclick="undoLast()">撤销上次完成</button>')
+ $('list').innerHTML=ids.length?'<h2>动作清单　<small>'+(waiting?'待开始':'点圆圈完成打卡')+'</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],waiting?'':'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
  document.querySelectorAll('.check').forEach((b,i)=>{
   const k=keys[i]
-  function update(){b.textContent=checks[k]?'✓':'○';b.classList.toggle('done',!!checks[k]);b.setAttribute('aria-pressed',!!checks[k])}
-  update();b.onclick=()=>{checks[k]=!checks[k];save('pg-days',JSON.stringify(checks));update();progress()}
+  function update(){b.textContent=done(k)?'✓':'○';b.classList.toggle('done',done(k));b.setAttribute('aria-pressed',done(k))}
+  update();b.onclick=()=>{
+   if(civil()!==now){current();applyRotation();show(0);return}
+   undoStep=null
+   const e=book.log[key]??={id:active||mode,round:r?.round,title:p.name+' · '+(r?'Day '+(day+1)+' · ':'')+title,done:{}}
+   if(checks[k]){checks[k]=false;save('pg-days',JSON.stringify(checks))}
+   else if(e.done[k])delete e.done[k]
+   else e.done[k]={when:now,name:ids[i].name,dose:dose(ids[i])}
+   if(r&&keys.every(done)){
+    undoStep={id:active,when:now,run:clone(r),key,k};goNext(p,r);writeBook();show(0);flash('已完成 · '+title+'　'+(r.pos===0?'已进入新一轮':''));return
+   }
+   writeBook();update();progress()
+  }
  })
 }
 function search(){
