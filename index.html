@@ -511,8 +511,8 @@ function media(n){
  const row=catalog.get(n)
  if(!row)return ''
  const [id,part,main,aux]=row
- const anatomy=['109','225','575'].includes(id)
- return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div><img loading="lazy" width="300" height="200" src="gifs/'+id+(anatomy?'.webp':'.gif')+'" alt="'+esc(n)+(anatomy?' · 肌肉发力示范':' · 真人动作示范')+'" onerror="if(this.src.endsWith(\'.webp\')){this.src=\'gifs/'+id+'.gif\';return}this.hidden=true;this.nextElementSibling.textContent=\'演示暂未加载，点击重试\'"><button onclick="toggleGif(this)">暂停</button></div>'
+ const anatomy=id==='225'
+ return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div><img loading="lazy" width="300" height="200" src="gifs/'+id+(anatomy?'-v2.webp':'.gif')+'" alt="'+esc(n)+(anatomy?' · 肌肉发力示范':' · 真人动作示范')+'" onerror="if(this.src.endsWith(\'.webp\')){this.src=\'gifs/'+id+'.gif\';return}this.hidden=true;this.nextElementSibling.textContent=\'演示暂未加载，点击重试\'"><button onclick="toggleGif(this)">暂停</button></div>'
 }
 function toggleGif(b){
  const pic=b.parentNode.querySelector('img'),still=b.parentNode.querySelector('canvas')
