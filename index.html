@@ -44,7 +44,7 @@ article.exercise{padding:13px;display:block;border-radius:21px}
 .exercise header small{display:block;line-height:1.5;margin-top:4px}
 .demo{position:relative;background:#eff5eb;overflow:hidden;border-radius:13px;padding:0}
 .demo div{display:flex;flex-wrap:wrap;padding:9px 10px;gap:4px 12px;justify-content:center;color:#1a5137;font-size:14px}
-.demo img,.demo canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;max-width:390px;margin:auto;border-radius:10px}
+.demo img,.demo canvas{display:block;width:100%;height:auto;aspect-ratio:auto 3/2;object-fit:contain;max-width:390px;margin:auto;border-radius:10px}
 .demo button{position:absolute;bottom:7px;right:7px;color:white;background:#172d24dc;font-size:13px;padding:0 14px;min-height:38px}
 .exercise p{font-size:14px;margin:10px 2px 1px;line-height:1.6}
 .exercise .rest{background:#edf4e8;width:100%;margin-top:10px}
@@ -97,7 +97,7 @@ details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
 <dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="fields actions"><button class="soft" onclick="planModes()" id="kind"></button><button class="soft" onclick="stats()">打卡日历 · 统计</button></div><button class="discover" onclick="discover()">发现训练计划 <span>8 套精选　›</span></button><div id="weekly" class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
 <main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>从动作卡开始休息时，倒计时会显示在底栏。加减时间只影响本次休息。</p></main>
-<footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>真人演示采用 Free Exercise DB 的两张关键姿势图循环播放，画面间隔不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
+<footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>部分动作采用肌肉示意动画，其余真人演示采用 Free Exercise DB 的两张关键姿势图循环播放。动画速度不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
 <nav><button>训练计划</button><button>动作库</button><button>计时器</button></nav>
 <script src="plan.js"></script><script src="gym.js"></script>
 <script>
@@ -511,7 +511,7 @@ function media(n){
  const row=catalog.get(n)
  if(!row)return ''
  const [id,part,main,aux]=row
- const anatomy=id==='225'
+ const anatomy=["44","182","427","80","490","634","871","674","85","245","128","292","596","45","225","755"].includes(id)
  return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div><img loading="lazy" width="300" height="200" src="gifs/'+id+(anatomy?'-v2.webp':'.gif')+'" alt="'+esc(n)+(anatomy?' · 肌肉发力示范':' · 真人动作示范')+'" onerror="if(this.src.endsWith(\'.webp\')){this.src=\'gifs/'+id+'.gif\';return}this.hidden=true;this.nextElementSibling.textContent=\'演示暂未加载，点击重试\'"><button onclick="toggleGif(this)">暂停</button></div>'
 }
 function toggleGif(b){
