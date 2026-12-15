@@ -35,10 +35,29 @@ footer{text-align:center;margin:23px 0}footer details{margin-top:8px}footer summ
 </style></head>
 <body>
 <header><b><img alt="" src="data:image/png;base64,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">随身练</b><aside><button id="g">健身房</button><button id="h">徒手</button></aside></header>
-<main id="plan"><div id="days"></div><div id="hero"></div><div id="list"></div></main>
+<style>
+*{overflow-wrap:anywhere}button{touch-action:manipulation}#tools,.row,.fields{display:flex;gap:6px;align-items:center}
+#tools{margin:18px 0 0}#tools button,.soft,.row button{background:white;font-size:14px;font-weight:600}
+#tools select{flex:1;min-width:0;background:#e2e9da;font-weight:650}
+select,textarea,input{font:inherit;color:inherit;border:1px solid #dae1d5;border-radius:12px;padding:10px;width:100%;min-height:44px;background:white;margin:4px 0;min-width:0}
+#days{margin-top:10px}dialog{width:min(96%,550px);max-height:92dvh;border:0;padding:0 15px 20px;border-radius:24px;background:#f3f5ef;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#13221fc4}dialog header{background:#f3f5ef;position:sticky;top:0;z-index:2;padding:12px 0}
+dialog h2{margin:12px 0}dialog label{display:block;font-size:14px;color:#43554d;margin:5px 0}
+dialog input,dialog select,textarea{font-size:16px;color:#15241f}
+.fields>*{min-width:0;flex:1}.primary,.row .primary{background:#c1fa65;font-weight:bold}
+.block{width:100%;margin:6px 0}.danger{color:#ad3820}
+.item{background:white;margin:8px 0;padding:10px;border-radius:15px}
+.item strong{flex:1;min-width:0}.item input{background:#f8faf6}
+#editDays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#editDays button{padding:0}.row{flex-wrap:wrap}.row button:disabled{opacity:.35}
+#flash{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#15241f;color:white;border-radius:12px;padding:12px;z-index:10;width:max-content;max-width:90%}
+details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
+</style>
+<div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="edit()">编辑</button><button onclick="sharePlan()">分享</button><button aria-label="管理计划" onclick="manage()">•••</button></div>
+<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div id="days"></div><div id="hero"></div><div id="list"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="results"></div></main>
 <main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>选择时长即可开始。切回计划时，底部仍显示倒计时。</p></main>
-<footer>示例计划 · 打卡仅存于本机<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details></footer>
+<footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details></footer>
 <nav><button>训练计划</button><button>动作库</button><button>计时器</button></nav>
 <script src="plan.js"></script><script src="gym.js"></script>
 <script>
@@ -46,32 +65,210 @@ const $=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav 
 let mode='g',today,day,date,checks={}
 try{mode=localStorage.getItem('pg-mode')==='h'?'h':'g';checks=JSON.parse(localStorage.getItem('pg-days')||'{}')}catch{}
 function save(k,v){try{localStorage.setItem(k,v)}catch{$('hero').insertAdjacentText('afterend','无法保存，请检查浏览器存储权限')}}
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+const labels='一二三四五六日',box=$('box'),clone=o=>JSON.parse(JSON.stringify(o))
+let saved=[],active='',draft,ed,source,notice,changed=false
+try{saved=JSON.parse(localStorage.getItem('pg-user')||'[]');active=localStorage.getItem('pg-active')||''}catch{}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9)
+function exercise([name,part,dose,tip]){
+ const m=dose.match(/^(\d+) 组 × (.*)$/)
+ return {name,part,tip,sets:m?+m[1]:1,reps:m?m[2]:dose,kg:'',rest:60}
+}
+function basePlan(k){
+ const isGym=k==='g'
+ return {name:isGym?'健身房 · 默认':'徒手 · 默认',mode:k,days:(isGym?gymWeek:week).map(([title,ids])=>({title,items:ids.map(i=>exercise((isGym?gym:moves)[i]))}))}
+}
+function currentPlan(){return saved.find(p=>p.id===active)||basePlan(mode)}
+function flash(msg){clearTimeout(notice);$('flash').textContent=msg;$('flash').hidden=false;notice=setTimeout(()=>$('flash').hidden=true,3500)}
+function persist(arr){
+ try{localStorage.setItem('pg-user',JSON.stringify(arr));saved=arr;return true}
+ catch{alert('本机存储不可用或已满，计划未保存。请先导出备份。');return false}
+}
+function options(){
+ $('plans').innerHTML='<option value="">'+basePlan(mode).name+'</option>'+saved.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')
+ $('plans').value=active
+}
+function choose(id){
+ active=id;mode=currentPlan().mode;save('pg-mode',mode);save('pg-active',id);$('query').value='';show(0)
+}
+$('plans').onchange=e=>choose(e.target.value)
+function modal(title,html,back='box.close()'){
+ box.innerHTML='<header><b>'+title+'</b><button class="soft" onclick="'+back+'">关闭</button></header>'+html
+ if(!box.open)box.showModal()
+ box.scrollTop=0
+}
+function manage(){
+ modal('我的计划','<p>计划和打卡保存在当前浏览器。换设备前，可逐份分享或导出。</p>'+
+ '<button class="primary block" onclick="edit(true)">＋ 新建空白计划</button><button class="soft block" onclick="edit(false,true)">复制当前计划</button>'+
+ '<button class="soft block" onclick="exportFile()">导出当前计划</button><label>从文件导入副本<input type="file" accept=".json,application/json" onchange="readFile(this.files[0])"></label>'+
+ '<button class="soft block" onclick="box.close();choose(\'\')">切回默认计划（保留自建计划）</button>'+
+ (active?'<button class="danger block" onclick="removePlan()">删除当前计划</button>':''))
+}
+function removePlan(){
+ if(confirm('删除「'+currentPlan().name+'」？请先确认已备份。')&&persist(saved.filter(p=>p.id!==active))){box.close();choose('')}
+}
+function edit(blank=false,copy=false){
+ draft=clone(currentPlan());source=blank||copy?'':active;ed=day;changed=false
+ if(blank){draft.name='我的训练';draft.days=Array.from(labels,()=>({title:'休息日',items:[]}))}
+ else if(!source)draft.name=active?draft.name.slice(0,24)+' 副本':(mode==='g'?'我的健身房':'我的徒手训练')
+ editor()
+}
+function quit(){if(!changed||confirm('放弃这次未保存的修改？'))box.close()}
+box.addEventListener('close',()=>{changed=false;receive()})
+box.oncancel=e=>{if($('editDays')||$('pick')){e.preventDefault();quit()}}
+function field(label,key,value,max=32,type='text'){
+ return '<label>'+label+'<input data-key="'+key+'" maxlength="'+max+'" value="'+esc(value)+'" '+(type==='text'?'':'inputmode="'+type+'"')+'></label>'
+}
+function editor(scroll=0){
+ const d=draft.days[ed]
+ modal(source?'编辑计划':'新计划','<button class="primary block" onclick="commitDraft()">保存整周计划</button>'+
+ field('计划名称','planName',draft.name,32)+'<div id="editDays">'+Array.from(labels,(l,i)=>'<button class="'+(i===ed?'on':'soft')+'" onclick="ed='+i+';editor()">'+l+'</button>').join('')+'</div>'+
+ field('周'+labels[ed]+' · 训练主题','title',d.title,32)+
+ '<button class="soft block" onclick="picker()">＋ 选动作 / 自定义</button>'+
+ d.items.map((m,i)=>'<div class="item" data-i="'+i+'"><div class="row"><strong>'+esc(m.name)+'</strong><button aria-label="上移" '+(!i?'disabled':'')+' onclick="moveItem('+i+',-1)">↑</button><button aria-label="下移" '+(i===d.items.length-1?'disabled':'')+' onclick="moveItem('+i+',1)">↓</button><button class="danger" onclick="moveItem('+i+',0)">移除</button></div><div class="fields">'+field('组数','sets',m.sets,2,'numeric')+field('每组次数或时长','reps',m.reps,32)+'</div><div class="fields">'+field('重量 kg（可空）','kg',m.kg,7,'decimal')+field('组间休息秒数','rest',m.rest,4,'numeric')+'</div><details><summary>名称、部位及要点</summary>'+field('动作名称','name',m.name)+field('部位','part',m.part,20)+field('动作要点','tip',m.tip,240)+'</details></div>').join('')+
+ (d.items.length?'<button class="primary block" onclick="commitDraft()">保存整周计划</button>':'<p>没有动作的日期为休息日。</p>'),'quit()')
+ box.scrollTop=scroll
+}
+box.addEventListener('input',e=>{
+ let k=e.target.dataset.key;if(!k)return
+ changed=true
+ if(k==='planName')draft.name=e.target.value
+ else if(k==='title')draft.days[ed].title=e.target.value
+ else{let row=e.target.closest('.item');draft.days[ed].items[row.dataset.i][k]=e.target.value;if(k==='name')row.querySelector('strong').textContent=e.target.value}
+})
+function moveItem(i,delta){
+ const a=draft.days[ed].items
+ const item=a.splice(i,1)[0];if(delta)a.splice(i+delta,0,item)
+ if(!a.length)draft.days[ed].title='休息日'
+ changed=true;editor(box.scrollTop)
+}
+let pool=[]
+function picker(){
+ pool=[...gym,...moves].map(exercise)
+ for(const p of [draft,...saved])for(const d of p.days)for(const m of d.items)if(!pool.some(x=>x.name===m.name))pool.push(m)
+ modal('添加动作','<input id="pick" type="search" placeholder="搜索名称、器材或部位" oninput="filterPool()"><button class="primary block" onclick="addItem(-1)">＋ 自定义动作</button><div id="pool"></div>','editor()')
+ filterPool()
+}
+function filterPool(){
+ $('pool').innerHTML=pool.map((m,i)=>(m.name+m.part).includes($('pick').value.trim())?'<button class="soft block" onclick="addItem('+i+')">'+esc(m.name)+' · '+esc(m.part)+'</button>':'').join('')||'<p>没有匹配动作，可自行添加。</p>'
+}
+function addItem(i){
+ const d=draft.days[ed]
+ if(d.items.length>=30)return alert('每天最多 30 个动作')
+ if(!d.items.length&&d.title==='休息日')d.title='自由训练'
+ d.items.push(i<0?exercise(['新动作','自定义','3 组 × 10 次','']):clone(pool[i]))
+ changed=true;editor()
+ const row=box.querySelector('.item:last-of-type')||Array.from(box.querySelectorAll('.item')).pop()
+ if(i<0){row.querySelector('details').open=true;row.querySelector('[data-key=name]').select()}
+ row.scrollIntoView({block:'center'})
+}
+function clean(p){
+ function str(s,n,optional=false){if(typeof s!=='string'||s.length>n||(!optional&&!s.trim()))throw Error('请填写名称、部位和每组次数或时长');return s.trim()}
+ function num(x,min,max){if(!/^\d+$/.test(String(x))||+x<min||+x>max)throw Error('组数应为 1–99，休息应为 0–3600 秒');return +x}
+ if(!['g','h'].includes(p.mode)||!Array.isArray(p.days)||p.days.length!==7)throw Error('需要完整的一周计划')
+ return {name:str(p.name,32),mode:p.mode,days:p.days.map((d,i)=>{
+ if(!Array.isArray(d.items)||d.items.length>30)throw Error('每天最多 30 个动作')
+ try{return {title:d.items.length?str(d.title,32):'休息日',items:d.items.map(m=>{
+ if(typeof m.kg!=='string'||!/^([0-9]{1,4}([.][0-9]{1,2})?)?$/.test(m.kg))throw Error('重量请填写非负数字，最多两位小数')
+ return {name:str(m.name,32),part:str(m.part,20),tip:str(m.tip,240,true),sets:num(m.sets,1,99),reps:str(m.reps,32),kg:m.kg,rest:num(m.rest,0,3600)}
+ })}}catch(e){throw Error('周'+labels[i]+'：'+e.message)}
+ })}
+}
+function uniqueName(s,id){
+ let name=s,n=2
+ while(saved.some(p=>p.id!==id&&p.name===name))name=s.slice(0,24)+' ('+(n++)+')'
+ return name
+}
+function commitDraft(){
+ let p;try{p=clean(draft)}catch(e){return alert(e.message)}
+ p.id=source||uid();p.name=uniqueName(p.name,p.id)
+ if(persist(source?saved.map(x=>x.id===source?p:x):[...saved,p])){box.close();day=ed;choose(p.id);flash('已保存 · '+p.name)}
+}
+function exportFile(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(clean(currentPlan()),null,2)],{type:'application/json'}));a.download='pocket-gym.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+async function readFile(f){
+ if(!f)return
+ try{if(f.size>500000)throw Error();preview(JSON.parse(await f.text()))}catch{alert('文件过大或格式不正确，原计划未改变。')}
+}
+let incoming,link
+function preview(p){
+ incoming=clean(p)
+ modal('收到一份计划','<h2>'+esc(incoming.name)+'</h2><p>保存为本机副本后可独立修改，不影响原计划。</p><button class="primary block" onclick="acceptPlan()">保存为我的计划</button>'+
+ incoming.days.map((d,i)=>'<div class="item"><b>周'+labels[i]+' · '+esc(d.title)+'</b><p>'+d.items.map(m=>esc(m.name+' · '+dose(m)+' · 休息 '+m.rest+' 秒')).join('<br>')+'</p></div>').join(''))
+}
+function acceptPlan(){
+ const p={...incoming,id:uid(),name:uniqueName(incoming.name,'')}
+ if(persist([...saved,p])){box.close();choose(p.id);flash('已保存独立副本')}
+}
+async function sharePlan(){
+ let data=new TextEncoder().encode(JSON.stringify(clean(currentPlan()))),type='j'
+ if('CompressionStream' in window){
+ const stream=new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'))
+ data=new Uint8Array(await new Response(stream).arrayBuffer());type='z'
+ }
+ link=data.length>9000?'':'https://wahahayutaizinai-ux.github.io/pocket-gym/#plan='+type+btoa(String.fromCharCode(...data)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ modal('分享当前计划','<h2>'+esc(currentPlan().name)+'</h2><p>链接包含这份计划的动作、重量和备注，不含打卡。对方保存后独立编辑，后续修改互不同步。</p>'+
+ (link?'<textarea id="url" readonly rows="3" aria-label="分享链接"></textarea><div class="fields"><button class="primary" onclick="copyLink()">复制链接</button>'+(navigator.share?'<button class="soft" onclick="sendLink()">系统分享</button>':'')+'</div><p id="status">聊天软件可能截断长链接，也可发送下方文件。</p>':'<p>这份计划较长，请直接发送文件。</p>')+
+ '<button class="soft block" onclick="exportFile()">导出计划文件</button><p>朋友可以点「•••」导入文件。</p>')
+ if(link)$('url').value=link
+}
+async function sendLink(){try{await navigator.share({title:'随身练',url:link})}catch(e){if(e.name!=='AbortError')await copyLink()}}
+async function copyLink(){
+ try{await navigator.clipboard.writeText(link);$('status').textContent='链接已复制，可以发给朋友了。'}
+ catch{$('url').select();$('status').textContent='请长按选中的链接复制。'}
+}
+let lastHash=''
+async function receive(){
+ if(!location.hash.startsWith('#plan=')||lastHash===location.hash)return
+ if(box.open&&changed&&($('editDays')||$('pick')))return
+ lastHash=location.hash
+ try{
+ const s=location.hash.slice(6)
+ if(s.length>12500||!['j','z'].includes(s[0]))throw Error()
+ let bytes=Uint8Array.from(atob(s.slice(1).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+ if(s[0]==='z'){
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(),parts=[]
+ let total=0
+ while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>500000){reader.cancel();throw Error()}parts.push(value)}
+ bytes=await new Blob(parts).arrayBuffer()
+ }
+ preview(JSON.parse(new TextDecoder().decode(bytes)))
+ }catch{modal('无法读取计划','<p>链接不完整或浏览器不支持解压。请让朋友导出计划文件，再从「•••」导入。</p>')}
+ try{history.replaceState(null,'',location.pathname+location.search);lastHash=''}catch{}
+}
+window.addEventListener('hashchange',receive)
+function dose(m){return m.sets+' 组 × '+m.reps+(m.kg?' · '+m.kg+' kg':'')}
+function restFor(n){show(2);start(n)}
+
 function current(){date=new Date();day=today=(date.getDay()+6)%7}
 current()
 function show(i){
+ $('tools').hidden=i!==0;
  document.querySelectorAll('main').forEach((m,j)=>{m.hidden=i!==j;tabs[j].className=i===j?'on':''})
  if(i===0)render()
  if(i===1)search()
  scrollTo(0,0)
 }
 tabs.forEach((b,i)=>b.onclick=()=>{if(!i)current();show(i)})
-for(const k of ['g','h'])$(k).onclick=()=>{mode=k;save('pg-mode',k);$('query').value='';show($('library').hidden?0:1)}
+for(const k of ['g','h'])$(k).onclick=()=>{active='';save('pg-active','');mode=k;save('pg-mode',k);$('query').value='';show($('library').hidden?0:1)}
 function mark(){for(const k of ['g','h'])$(k).className=k===mode?'on':''}
-function card([name,part,reps,tip],button=''){
- return '<article><details><summary>'+name+'<small>'+part+'　·　'+reps+'</small></summary><p>'+tip+'</p></details>'+button+'</article>'
+function card([name,part,reps,tip,rest],button=''){
+ return '<article><details><summary>'+esc(name)+'<small>'+esc(part)+'　·　'+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></summary><p>'+esc(tip)+'</p>'+(rest?'<button class="rest" onclick="restFor('+rest+')">开始休息 '+rest+' 秒</button>':'')+'</details>'+button+'</article>'
 }
 function render(){
+ options()
  mark()
  const dates=Array.from({length:7},(_,i)=>new Date(date.getFullYear(),date.getMonth(),date.getDate()+i-today))
  $('days').innerHTML=dates.map((d,i)=>'<button class="'+(i===day?'on ': '')+(i===today?'today':'')+'" onclick="day='+i+';render()">'+(i===today?'今':'一二三四五六日'[i])+'<b>'+d.getDate()+'</b></button>').join('')
- const w=mode==='g'?gymWeek:week,a=mode==='g'?gym:moves,[title,ids]=w[day],d=dates[day],key=mode+d.toDateString()
- const keys=ids.map(i=>key+'-'+a[i][0])
+ const {title,items:ids}=currentPlan().days[day],d=dates[day],key=(active||mode)+d.toDateString()
+ const keys=ids.map((m,i)=>key+'-'+m.name+(active?'-'+ids.slice(0,i).filter(x=>x.name===m.name).length:''))
  function progress(){
   const count=keys.filter(k=>checks[k]).length,n=ids.length
   $('hero').innerHTML='<section><div><small>'+ (day===today?'今日计划':'本周计划')+' / '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日</small><h1>'+title+'</h1><span>'+(n?(count===n?'训练完成！':'已完成 '+count+' / '+n+' 项'):'给身体放一天假')+'</span></div>'+(n?'<div id="ring" style="--p:'+count/n*100+'%"><b>'+Math.round(100*count/n)+'%</b></div>':'')+'</section>'
  }
  progress()
- $('list').innerHTML=ids.length?'<h2>动作清单　<small>点名称看要点</small></h2>'+ids.map((i,j)=>card(a[i],'<button aria-label="完成'+a[i][0]+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
+ $('list').innerHTML=ids.length?'<h2>动作清单　<small>点名称看要点</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
  document.querySelectorAll('.check').forEach((b,i)=>{
   const k=keys[i]
   function update(){b.textContent=checks[k]?'✓':'○';b.classList.toggle('done',!!checks[k]);b.setAttribute('aria-pressed',!!checks[k])}
@@ -80,7 +277,9 @@ function render(){
 }
 function search(){
  mark()
- const arr=(mode==='g'?gym:moves).filter(m=>m.slice(0,2).join('').includes($('query').value.trim()))
+ const custom=[]
+ for(const p of saved)for(const d of p.days)for(const m of d.items)if(![...gym,...moves,...custom].some(a=>a[0]===m.name))custom.push([m.name,m.part,dose(m),m.tip,m.rest])
+ const arr=(mode==='g'?gym:moves).concat(custom).filter(m=>m.slice(0,2).join('').includes($('query').value.trim()))
  $('results').innerHTML='<h2>'+(mode==='g'?'健身房':'徒手')+' · '+arr.length+' 个动作</h2>'+(arr.map(m=>card(m)).join('')||'<p>没有匹配动作，试试其他关键词或切换训练场景。</p>')
 }
 $('query').oninput=search
@@ -96,6 +295,6 @@ function start(n){duration=n;left=n;end=Date.now()+1000*n;tick()}
 function reset(){end=0;left=duration;tick()}
 $('pause').onclick=()=>{end=end?0:Date.now()+(left||duration)*1000;tick()}
 setInterval(()=>{if(end)tick();if(date.toDateString()!==new Date().toDateString()){current();render()}},500)
-show(0)
+show(0);receive()
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js')
 </script></body></html>
