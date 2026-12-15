@@ -26,7 +26,7 @@ summary:after{content:'＋';float:right;color:#607263}details[open] summary:afte
 p{line-height:1.75;margin:4px 6px 14px;font-size:15px;color:#43554d}
 .check{flex:none;width:44px;background:#edf1e9;font-size:21px;color:#54645b}.done{background:#c1fa65;color:#15241f}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);background:white;width:min(100%,590px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px #14261a09;border-radius:22px 22px 0 0}
-nav button{flex:1;font-weight:bold;font-size:15px;padding:0 5px}
+nav button[data-rest]{background:#c1fa65;color:#15241f;font-variant-numeric:tabular-nums}nav button{flex:1;font-weight:bold;font-size:15px;padding:0 5px}
 input{width:100%;background:white;margin:14px 0 0;height:52px}
 footer{text-align:center;margin:23px 0}footer details{margin-top:8px}footer summary{padding:8px}footer summary:after{content:none!important}
 #clock{text-align:center;font-size:64px;font-variant-numeric:tabular-nums;margin:48px 0}
@@ -76,7 +76,7 @@ details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
 <div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="edit()">编辑</button><button onclick="sharePlan()">分享</button><button aria-label="管理计划" onclick="manage()">•••</button></div>
 <dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
-<main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>选择时长即可开始。切回计划时，底部仍显示倒计时。</p></main>
+<main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>从动作卡开始休息时，倒计时会显示在底栏。加减时间只影响本次休息。</p></main>
 <footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>真人演示采用 Free Exercise DB 的两张关键姿势图循环播放，画面间隔不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
 <nav><button>训练计划</button><button>动作库</button><button>计时器</button></nav>
 <script src="plan.js"></script><script src="gym.js"></script>
@@ -262,7 +262,7 @@ async function receive(){
 }
 window.addEventListener('hashchange',receive)
 function dose(m){return m.sets+' 组 × '+m.reps+(m.kg?' · '+m.kg+' kg':'')}
-function restFor(n){show(2);start(n)}
+function restFor(n){start(n)}
 
 const classic={name:'原版徒手训练',mode:'h',days:week.map(([title,ids])=>({title,items:ids.map(i=>exercise(moves[i]))}))}
 function addMoves(list,rows){for(const [name,part,tip,dose] of rows)list.push([name,part,dose||'2 组 × 10 次',tip])}
@@ -486,17 +486,33 @@ function search(){
  $('results').innerHTML='<h2>'+(libraryMode==='g'?'健身房':'徒手')+' · '+arr.length+' 个动作</h2>'+grouped(arr,m=>card(m.row))
 }
 $('query').oninput=search
-let duration=60,left=60,end=0
+let duration=60,left=60,end=0,paused=false
 function tick(){
  if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000))
- if(!left)end=0
+ if(!left){end=0;paused=false}
  const time=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':')
- $('clock').textContent=time;tabs[2].textContent=!left?'休息结束':end?time:'计时器'
- $('pause').textContent=end?'暂停':left===duration?'开始':left?'继续':'再来一次'
+ $('clock').textContent=time;tabs[2].textContent=!left?'休息结束':end?time:paused?'暂停 '+time:'计时器'
+ tabs[2].toggleAttribute('data-rest',!!end||paused||!left)
+ $('pause').textContent=end?'暂停':paused?'继续':left?'开始':'再来一次'
 }
-function start(n){duration=n;left=n;end=Date.now()+1000*n;tick()}
-function reset(){end=0;left=duration;tick()}
-$('pause').onclick=()=>{end=end?0:Date.now()+(left||duration)*1000;tick()}
+function adjustRest(delta){
+ tick()
+ if(!left && delta<0)return
+ if(end)end=Math.min(Date.now()+3600000,end+delta*1000)
+ else left=Math.min(3600,Math.max(0,left+delta))
+ tick()
+}
+function start(n){paused=false;duration=n;left=n;end=Date.now()+1000*n;tick()}
+function reset(){paused=false;end=0;left=duration;tick()}
+$('pause').onclick=()=>{if(end){
+  tick()
+  paused=!!end
+  end=0
+ }else{
+  paused=false
+  end=Date.now()+(left||duration)*1000
+ }
+ tick()}
 setInterval(()=>{if(end)tick();if(date.toDateString()!==new Date().toDateString()){current();applyRotation();render()}},500)
 show(0);receive()
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js')
