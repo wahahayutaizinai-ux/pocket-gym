@@ -511,15 +511,16 @@ function media(n){
  const row=catalog.get(n)
  if(!row)return ''
  const [id,part,main,aux]=row
- return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div><img loading="lazy" width="300" height="200" src="gifs/'+id+'.gif" alt="'+esc(n)+' · 真人动作示范" onerror="this.hidden=true;this.nextElementSibling.textContent=\'演示暂未加载，点击重试\'"><button onclick="toggleGif(this)">暂停</button></div>'
+ const anatomy=['109','225','575'].includes(id)
+ return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div><img loading="lazy" width="300" height="200" src="gifs/'+id+(anatomy?'.webp':'.gif')+'" alt="'+esc(n)+(anatomy?' · 肌肉发力示范':' · 真人动作示范')+'" onerror="if(this.src.endsWith(\'.webp\')){this.src=\'gifs/'+id+'.gif\';return}this.hidden=true;this.nextElementSibling.textContent=\'演示暂未加载，点击重试\'"><button onclick="toggleGif(this)">暂停</button></div>'
 }
 function toggleGif(b){
  const pic=b.parentNode.querySelector('img'),still=b.parentNode.querySelector('canvas')
  if(still){still.remove();pic.hidden=false;b.textContent='暂停';return}
  if(pic.hidden){pic.hidden=false;pic.src=pic.src;b.textContent='暂停';return}
  if(!pic.naturalWidth)return
- const c=document.createElement('canvas');c.width=300;c.height=200
- c.getContext('2d').drawImage(pic,0,0,300,200);pic.hidden=true;pic.after(c);b.textContent='播放'
+ const c=document.createElement('canvas');c.width=pic.naturalWidth;c.height=pic.naturalHeight
+ c.getContext('2d').drawImage(pic,0,0,c.width,c.height);pic.hidden=true;pic.after(c);b.textContent='播放'
 }
 
 let rotation=null,rotDraft=[],libraryMode=''
