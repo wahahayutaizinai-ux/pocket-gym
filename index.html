@@ -77,6 +77,12 @@ details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
 .roundLine progress{accent-color:#436640;height:8px;flex:1;min-width:0}
 #box .saveBottom{position:sticky;bottom:0;box-shadow:0 6px 12px #15241f15;margin:8px 0}
 #box input{scroll-margin-bottom:70px}
+.discover,.template{display:block;text-align:left;width:100%;font-weight:650}
+.discover{background:#e2e9da;margin:0 0 10px}.discover span{float:right;font-size:14px;color:#43554d}
+.template{padding:14px 16px;font-size:14px;font-weight:400}
+.template strong{display:block;font-size:17px;margin:4px 0}
+.template:after{content:'›';float:right;font-size:20px}
+.previewMove{margin-top:10px}.previewMove small{display:block}
 #weekly[hidden],#days:empty{display:none}
 .actions,.spread{margin:10px 0}.spread{justify-content:space-between;font-size:14px}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
@@ -88,7 +94,7 @@ details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
 #editDays{margin:10px 0}
 </style>
 <div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="edit()">编辑</button><button onclick="sharePlan()">分享</button><button aria-label="管理计划" onclick="manage()">•••</button></div>
-<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="fields actions"><button class="soft" onclick="planModes()" id="kind"></button><button class="soft" onclick="stats()">打卡日历 · 统计</button></div><div id="weekly" class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
+<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="fields actions"><button class="soft" onclick="planModes()" id="kind"></button><button class="soft" onclick="stats()">打卡日历 · 统计</button></div><button class="discover" onclick="discover()">发现训练计划 <span>8 套精选　›</span></button><div id="weekly" class="row"><button id="cycle" onclick="schedule()"></button><button id="resume" hidden onclick="applyRotation();render()">返回本周</button></div><div id="days"></div><div id="hero"></div><div id="list"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
 <main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>从动作卡开始休息时，倒计时会显示在底栏。加减时间只影响本次休息。</p></main>
 <footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>真人演示采用 Free Exercise DB 的两张关键姿势图循环播放，画面间隔不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
@@ -275,6 +281,57 @@ function exportFile(){
 async function readFile(f){
  if(!f)return
  try{if(f.size>4000000)throw Error();preview(JSON.parse(await f.text()))}catch{alert('文件过大或格式不正确，原计划未改变。')}
+}
+let templates
+async function discover(){
+ modal('发现训练计划','<p id="loadingPlans">正在读取计划…</p>')
+ try{
+  if(!templates){
+   const res=await fetch('./templates.json')
+   if(!res.ok)throw Error()
+   templates=(await res.json()).map(makeTemplate)
+  }
+  if(!box.open||!$('loadingPlans'))return
+  templateList()
+ }catch{
+  if(box.open&&$('loadingPlans'))modal('发现训练计划','<p>暂时无法读取计划库，请联网后重试。已添加的计划仍可使用。</p><button class="block primary" onclick="discover()">重新加载</button>')
+ }
+}
+function makeTemplate([name,tag,desc,type,...days]){
+ const beginner=tag.includes('初级')
+ const plan=clean({name,mode:type==='home'?'h':'g',flow:type==='task'?'task':undefined,days:days.map(line=>{
+  if(!line)return emptyDay()
+  const [title,...ids]=line.split(' ')
+  const items=ids.map(id=>{
+   const row=records.find(x=>x[0]===id)
+   const m=exercise([...gym,...moves].find(a=>a[0]===row[4]))
+   const heavy=[44,52,223,346,419,800,304,427,245,871,634,463,85].includes(+id)
+   m.sets=beginner?2:3
+   m.reps=[546,475].includes(+id)?'20 秒':[490,241,512,193,694,7].includes(+id)?'每侧 8 次':id==='575'?'5 次':heavy?'8–10 次':'10–12 次'
+   m.rest=heavy?90:60
+   return m
+  })
+  return {title,target:[...new Set(items.map(m=>m.part))].join('、'),items}
+ })})
+ const summary=(plan.mode==='h'?'徒手':'健身房')+' · '+(plan.flow?days.length+' 天循环':'固定周')+' · '+days.filter(Boolean).length+' 练'
+ return {plan,tag,desc,summary}
+}
+function templateList(){
+ modal('发现训练计划',templates.map(({plan,tag,summary},i)=>
+ '<button class="item template" onclick="inspectPlan('+i+')"><small>'+esc(tag)+'</small><strong>'+esc(plan.name)+'</strong>'+esc(summary)+'</button>').join(''))
+}
+function inspectPlan(i){
+ const {plan,summary,desc}=templates[i]
+ modal('计划详情','<button class="soft" onclick="templateList()">‹ 全部计划</button><h2>'+esc(plan.name)+'</h2><b>'+esc(summary)+'</b><p>'+esc(desc)+'</p>'+
+ plan.days.map((d,j)=>'<div class="item"><b>'+(plan.flow?'Day '+(j+1):'周'+labels[j])+' · '+esc(d.title)+'</b>'+d.items.map(m=>'<div class="previewMove">'+esc(m.name)+'<small>'+esc(dose(m))+' · 休 '+m.rest+' 秒</small></div>').join('')+'</div>').join('')+
+ '<p>添加后可编辑重量、组次和休息时间。'+(plan.flow?'完成后推进，休息日可手动结束。':'按星期安排，从今天对应的训练开始。')+'</p>'+
+ '<button class="primary block saveBottom" onclick="addTemplate('+i+')">添加到我的计划</button>')
+}
+function addTemplate(i){
+ const p=clone(templates[i].plan)
+ if(p.flow)p.days.forEach(d=>d.token=uid())
+ incoming=p
+ acceptPlan()
 }
 let incoming,link
 function preview(p){
