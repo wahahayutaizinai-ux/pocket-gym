@@ -12,10 +12,16 @@
 
 计划仅保存在本机当前浏览器，清除网站数据会丢失。换手机或换浏览器前请逐份导出计划，导出不包含打卡。没有账号和云同步。
 
-## 在其他电脑修改全站默认模板
+## 多周循环
 
-登录 GitHub，打开 [健身房计划](https://github.com/wahahayutaizinai-ux/pocket-gym/edit/gh-pages/gym.js) 或 [徒手计划](https://github.com/wahahayutaizinai-ux/pocket-gym/edit/gh-pages/plan.js)，编辑并提交到 gh-pages 分支。main 保留初始版本，修改 main 不会更新网站。动作列表每行依次为名称、部位、组次和提示。下方七行依次是周一至周日，数字对应上方动作的顺序，从 0 开始。新增动作请追加在末尾，避免改变已有编号。空数组代表休息。
+在训练计划顶部点「设置多周循环」，按周选择已保存的计划，最多 12 周。点「本周从第 1 周开始」，以后每周一自动切换，循环到最后一周会自动回到第一周，跨月不重置。切换查看别的计划后可以点「返回本周」。如果要恢复旧徒手计划，在「•••」中选择恢复原版副本。
 
-例如把周一改为 `["胸部训练",[0,1,2]],` 会依次显示健身房列表中的跑步机快走、坐姿器械推胸、哑铃卧推。保留英文引号和逗号。Pages 发布后联网刷新即可。仓库和历史提交公开，请勿写入个人隐私。
+## 动作和演示
 
-纯静态站，无构建依赖。克隆后用浏览器打开 index.html 预览。离线缓存需要 HTTPS 或 localhost。
+20 个健身房动作，10 个徒手动作。搜索和部位、器材筛选会覆盖两种场景。点动作名称展开要点，点「看动作 GIF」在浏览器打开原图。外部演示需要联网。自定义动作不自动配图。
+
+动画原文件链接来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)，© Gym visual — https://gymvisual.com/。本项目未打包动画。[媒体许可说明](https://github.com/hasaneyldrm/exercises-dataset/blob/main/NOTICE.md)。
+
+## 在其他电脑维护
+
+实际发布分支为 gh-pages，main 保留初始版本。日常修改个人计划请用网页编辑器。维护默认模板时，在 gym.js 修改 gymWeek，在 index.html 搜索 week.splice 修改新版徒手模板。plan.js 保留旧版。切勿打乱动作编号与 gifPaths 的对应顺序。仓库和提交历史公开，不要上传个人资料。
