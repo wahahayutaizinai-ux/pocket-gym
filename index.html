@@ -844,17 +844,36 @@ function render(){
  }
  progress()
  $('later').innerHTML=''
- $('list').innerHTML=ids.length?'<h2>动作清单<small>'+(waiting?'待开始':'点圆圈打卡')+'</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],waiting?'':'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):''
+ $('list').innerHTML=ids.length?'<h2>动作清单<small>'+(waiting?'待开始':'轻点或滑动打卡')+'</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],waiting?'':'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):''
  if(!ids.length){const next=upcoming(p,day,r,waiting,true);if(next)$('list').innerHTML='<h2>下次训练预览</h2>'+next.items.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join('')}
  document.querySelectorAll('#list .check').forEach((b,i)=>{
   const k=keys[i]
   function update(){
-   b.textContent=done(k)?'✓':''
+   b.setAttribute('role','switch')
    b.classList.toggle('done',done(k))
-   b.setAttribute('aria-pressed',done(k))
-   b.setAttribute('aria-label',(done(k)?'取消打卡':'完成')+ids[i].name)
+   b.setAttribute('aria-checked',String(done(k)))
+   b.setAttribute('aria-label',ids[i].name+'打卡')
   }
-  update();b.onclick=()=>{
+  let origin,dragged=false
+  b.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   origin=e.clientX;dragged=false;b.setPointerCapture(e.pointerId)
+  }
+  b.onpointermove=e=>{
+   if(origin==null||!e.isPrimary)return
+   const dx=e.clientX-origin
+   if(Math.abs(dx)>5)dragged=true
+   if(dragged)b.style.setProperty('--knob',Math.min(20,Math.max(0,(done(k)?20:0)+dx))+'px')
+  }
+  b.onpointercancel=()=>{origin=null;dragged=false;b.style.removeProperty('--knob')}
+  b.onpointerup=e=>{
+   if(origin==null||!e.isPrimary)return
+   const dx=e.clientX-origin
+   origin=null;b.style.removeProperty('--knob')
+   if(dragged&&(done(k)?dx<-9:dx>9))b.click()
+  }
+  update();b.onclick=event=>{
+   if(dragged&&event.detail){dragged=false;return}
    if(civil()!==now){current();applyRotation();show(0);return}
    undoStep=null
    const e=book.log[key]??={id:active||mode,round:r?.round,title:p.name+' · '+(r?'Day '+(day+1)+' · ':'')+title,done:{}}

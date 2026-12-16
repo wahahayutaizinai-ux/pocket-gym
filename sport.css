@@ -56,7 +56,13 @@ body article.tile header{display:flex;padding:0;gap:4px;align-items:center}
 .tileInfo b{font-size:16px;letter-spacing:0}
 .tileInfo small{font-size:12px;margin:2px 0 0;line-height:1.45}
 .tile .teach{margin-top:12px}
-#list .tile .check{width:44px;height:44px;border-radius:50%;border:6px solid white;font-size:18px}
+#list article.exercise.tile button.check{position:relative;flex:0 0 51px;width:51px;height:44px;border:0;box-shadow:none;background:transparent;padding:0;touch-action:pan-y;user-select:none;transform:none}
+#list .check::before,#list .check::after{content:"";position:absolute;left:0;top:50%;border-radius:30px;pointer-events:none}
+#list .check::before{width:51px;height:31px;transform:translateY(-50%);background:#e4e5e9}
+#list .check::after{left:2px;width:27px;height:27px;background:white;box-shadow:0 1px 4px #0003,0 0 0 0.5px #00000009;transform:translate(var(--knob,0px),-50%)}
+#list .check.done::before{background:#34c759}
+#list .check.done::after{transform:translate(var(--knob,20px),-50%)}
+@media(prefers-reduced-motion:no-preference){#list .check::before{transition:background .2s}#list .check::after{transition:transform .22s cubic-bezier(.2,.8,.25,1.15)}#list .check:active::after{transition:none}#list .check.done{animation:none}}
 #list .tile .done,.ok{background:var(--lime)}
 nav,.dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,590px);background:white;padding:8px 16px calc(8px + env(safe-area-inset-bottom));z-index:6;border-radius:0;box-shadow:0 -1px #15241f0d}
 nav button{display:grid;justify-items:center;gap:2px;font-size:12px;padding:4px;min-height:52px}
