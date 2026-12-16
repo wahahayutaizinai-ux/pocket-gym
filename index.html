@@ -202,7 +202,6 @@ function editor(scroll=0){
  modal(source?'编辑计划':'新计划','<button class="primary block" onclick="commitDraft()">保存计划</button>'+
  field('计划名称','planName',draft.name,32)+loopFields()+'<div id="editDays">'+Array.from(draft.flow?draft.days.map((_,i)=>i+1):labels,(l,i)=>'<button class="'+(i===ed?'on':'soft')+'" onclick="ed='+i+';editor()">'+l+'</button>').join('')+'</div>'+
  field((draft.flow?'Day '+(ed+1):'周'+labels[ed])+' · 训练主题','title',d.title,32)+
- field('目标肌群（可选）','target',d.target||'',48)+
  (draft.flow?'<div class="fields"><button class="'+(d.items.length?'on':'soft')+'" onclick="picker()">训练日</button><button class="'+(!d.items.length?'on':'soft')+'" onclick="setRest()">休息日</button></div>':'')+
  '<button class="soft block" onclick="picker()">＋ 选动作 / 自定义</button>'+
  d.items.map((m,i)=>'<div class="item" data-i="'+i+'"><div class="row"><strong>'+esc(m.name)+'</strong><button aria-label="上移" '+(!i?'disabled':'')+' onclick="moveItem('+i+',-1)">↑</button><button aria-label="下移" '+(i===d.items.length-1?'disabled':'')+' onclick="moveItem('+i+',1)">↓</button><button class="danger" onclick="moveItem('+i+',0)">移除</button></div><div class="fields">'+field('组数','sets',m.sets,2,'numeric')+field('每组次数或时长','reps',m.reps,32)+'</div><div class="fields">'+field('重量 kg（可空）','kg',m.kg,7,'decimal')+field('组间休息秒数','rest',m.rest,4,'numeric')+'</div><details><summary>名称、部位及要点</summary>'+field('动作名称','name',m.name)+field('部位','part',m.part,20)+field('动作要点','tip',m.tip,240)+'</details></div>').join('')+
