@@ -1,3 +1,22 @@
+function physique(counts,back){
+ const regions=back?{
+ 背部:'M402 59L380 78L347 97Q375 100 346 132L349 175L363 214L402 224Z',
+ 肩部:'M344 130L318 147Q319 95 355 98L368 106Z',
+ 三头:'M344 129Q315 140 311 197Q351 186 344 129',
+ 臀部:'M402 232Q348 223 344 275Q360 296 402 282Z',
+ 腿部:'M339 303L400 310L378 390L380 440L359 507L345 507L331 434L349 382Z'
+ }:{
+ 胸部:'M158 109L126 101Q113 109 104 132Q110 164 145 156Q159 153 158 137Z',
+ 核心:'M158 151Q136 164 111 151L118 184L111 228Q132 240 158 239Z',
+ 肩部:'M126 102Q71 84 75 152L105 132Q109 116 126 102',
+ 二头:'M102 135Q73 138 69 194Q101 207 102 135',
+ 腿部:'M95 300L156 309L135 387L135 430L115 509L97 509L86 430L102 378Z'
+ }
+ const mid=back?402:158
+ const mask=Object.entries(regions).filter(([k])=>counts[k]).map(([,d])=>'<path d="'+d+'"/>').join('')
+ const img='<image href="muscles.webp" width="560" height="560"/>'
+ return '<button class="physique" aria-label="查看'+(back?'正面':'背面')+'肌群" onclick="this.outerHTML=physique(Object.fromEntries(partsOf(home.ids).map(k=>[k,1])),'+!back+')"><svg viewBox="'+(mid-121)+' 0 242 560" overflow="hidden"><defs><clipPath id="focusZones">'+mask+mask.replaceAll('<path ','<path transform="translate('+(mid*2)+' 0) scale(-1 1)" ')+'</clipPath><filter id="warmMuscle" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.12" intercept=".21"/><feFuncG type="linear" slope=".65" intercept=".055"/><feFuncB type="linear" slope=".33" intercept=".015"/></feComponentTransfer></filter></defs>'+img+'<g clip-path="url(#focusZones)"><g filter="url(#warmMuscle)">'+img+'</g></g></svg></button>'
+}
 let page=0,home,shiftWeek=0,favOnly=false,selectedReport,scope='week',metric='',slideX
 const preferences=JSON.parse(localStorage.getItem('pg-prefs')||'{}'),favorites=preferences.favorites??=[]
 const reports=book.reports??=[]
@@ -59,7 +78,7 @@ function heroUI(){
   return m.sets*(match?+match[1]*(match[2]==='分钟'?60:1):45)+(m.sets-1)*m.rest
  })/60)
  const parts=partsOf(ids),counts=Object.fromEntries(parts.map(x=>[x,1]))
- const dateLabel=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · '+(r?'第 '+r.round+' 轮 / Day '+(r.pos+1):'周'+labels[day])
+ const dateLabel=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · '+(r?'第 '+r.round+' 轮':'周'+labels[day])
  const last=reports.findLast(a=>a.key===key&&a.complete)
  const cta=waiting?mainBtn('提前训练','act(3)'):!n?r?mainBtn('结束休息日','act(5)'):mainBtn('浏览动作库','show(1)'):count===n?mainBtn('查看训练报告',last?'openReport('+reports.indexOf(last)+')':'quickReport()'):mainBtn(count?'继续训练':'开始训练','beginWorkout()')
  const weekly=r?0:p.days.filter((x,i)=>x.items.length&&x.items.every((m,j)=>{
@@ -70,8 +89,8 @@ function heroUI(){
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- '<section>'+line('<div class="topic"><small>'+dateLabel+'</small><h1>'+esc(title)+'</h1><span>'+esc(waiting?stamp(r.due)+' 开始':target||parts.join(' · ')||'今天好好休息')+'</span></div>',n?bodyMap(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
- (n?'<div class="facts">约 '+mins+' 分钟　 /　 '+n+' 个动作　 /　 '+sets+' 组</div>':'')+cta+'</section>'+
+ '<section>'+line('<div class="topic"><small>'+dateLabel+'</small><h1>'+esc(title)+'</h1><span>'+(r?'Day '+(r.pos+1)+' / '+p.days.length+' · ':'')+esc(waiting?stamp(r.due)+' 开始':target||parts.join(' · ')||'今天好好休息')+'</span>'+(n?'<div class="facts">约 '+mins+' 分钟 / '+n+' 个动作 / '+sets+' 组</div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
+ cta+'</section>'+
  '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
  (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
  (latest&&latest!==last?button('今日训练报告','openReport('+reports.indexOf(latest)+')'):'')+'</div>'
