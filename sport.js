@@ -7,18 +7,22 @@ function focusParts(title,items){
 function projected(p,r,n,i){
  if(!r)return {item:weekPlan(p).days[i]}
  const offset=n-Math.max(civil(),r.due)
- if(offset<0)return {}
- const index=r.pos+offset,len=p.days.length,pos=index%len
- return {item:p.days[index<len?slot(r,pos):pos],pos,round:r.round+Math.floor(index/len)}
+ if(offset<0&&n>=civil())return {}
+ const index=r.pos+offset,len=p.days.length,pos=((index%len)+len)%len
+ return {item:p.days[index>=0&&index<len?slot(r,pos):pos],pos,round:r.round+Math.floor(index/len)}
 }
 function previewDate(n,i,p,r){
  const {item,pos,round}=projected(p,r,n,i)
  const ids=item?.items||[],parts=focusParts(item?.title||'',ids)
- const label=stamp(n)+(item&&r?' · 第 '+round+' 轮 · Day '+(pos+1)+' / '+p.days.length:' · 周'+labels[i])
- const note=p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
+ const label=stamp(n)+(item&&r?(round>0?' · 第 '+round+' 轮':' · 周期参考')+' · Day '+(pos+1)+' / '+p.days.length:' · 周'+labels[i])
+ const past=n<civil()
+ const rows=past?historyRows().filter(x=>x.when===n):[]
+ const savedReports=past?reports.filter(x=>x.when===n):[]
+ const history=past?'<div class="panel"><strong>当日记录 · '+(rows.length||savedReports.length?'已训练':'无打卡')+'</strong>'+savedReports.map(a=>button('训练报告 · '+esc(a.title),'openReport('+reports.indexOf(a)+')','block soft')).join('')+rows.map(a=>'<p>'+esc(a.title+' · '+a.name+' '+(a.dose||''))+'</p>').join('')+'</div>':''
+ const note=past?(r?'按当前循环每天一步倒推，仅供参考。':'按当前周计划回看，仅供参考。'):p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
  const title=item?.title||'顺延休息'
  $('hero').innerHTML='<section>'+line('<div class="topic"><small>'+label+'</small><h1>'+esc(title)+'</h1><span>'+esc(ids.length?(parts.join(' · ')===title?'训练预览':parts.join(' · ')):item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span><div class="facts">'+(ids.length?ids.length+' 个动作 / '+sum(ids,m=>m.sets)+' 组':'')+'</div></div>',ids.length?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):'')+mainBtn('返回今天','current();show(0)')+'</section><p class="muted">'+note+'</p>'
- $('list').innerHTML=ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join(''):''
+ $('list').innerHTML=history+(ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join(''):'')
  $('later').innerHTML=''
  document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
 }
@@ -89,13 +93,9 @@ function calendarUI(p,r,dates){
 }
 function selectDate(n,i){
  const {p,r}=home
- if(n>civil()){previewDate(n,i,p,r);return}
  if(n===civil()){current();show(0);return}
- if(!r&&!shiftWeek){day=i;render();return}
- const rows=historyRows().filter(x=>x.when===n)
- const delta=n-civil()
- let plan=r?delta===0?p.days[slot(r)]:p.flow==='date'&&n>=r.due?p.days[(r.pos+n-r.due)%p.days.length]:null:weekPlan(p).days[i]
- modal(stamp(n),reports.filter(a=>a.when===n).map(a=>button('训练报告 · '+esc(a.title),'box.close();openReport('+reports.indexOf(a)+')','block soft')).join('')+rows.map(a=>'<p>'+esc(a.title+' · '+a.name+' '+(a.dose||''))+'</p>').join('')+(plan?'<h2>计划 · '+esc(plan.title)+'</h2>'+plan.items.map(x=>'<p>'+esc(x.name+' · '+dose(x))+'</p>').join(''):!rows.length?'<p>暂无记录。循环按实际进度安排。</p>':'')+mainBtn('回到今天','box.close();current();show(0)'))
+ if(n<civil()&&!r&&!shiftWeek){day=i;render();return}
+ previewDate(n,i,p,r)
 }
 function heroUI(){
  const {p,r,d,ids,keys,done,title,target,totalDays,finished,waiting,key}=home
