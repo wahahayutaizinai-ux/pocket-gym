@@ -76,6 +76,59 @@ article.exercise{padding:13px;display:block;border-radius:21px}
 #list .checked .review b{color:#3d5746;font-size:16px}
 #list .compact .review small{font-size:12px;margin-top:1px}
 #list .checked .done{background:#244f39;color:white}
+</style><style>
+body{padding-top:max(14px,env(safe-area-inset-top))}
+#tools{margin-top:12px}
+#plan .actions{margin:7px 0 5px;gap:0;background:#fff;border-radius:14px;overflow:hidden}
+#plan .actions button{font-size:14px;font-weight:550;text-align:center;min-height:44px;padding:0 2px;white-space:nowrap;color:#324e43;border-radius:0;flex:1 1 auto;background:white;margin:0;width:auto}
+#plan .actions button+button{border-left:1px solid #e6ece3}
+#days{margin:6px 0 11px}
+#days button,#days .weekday{padding:7px 0}
+#days .today:not(.on){box-shadow:inset 0 0 0 1px #93b280}
+#list h2,.resultTitle{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin:18px 1px 8px}
+#list h2 small,.resultTitle small{font-weight:400;font-size:13px}
+#later .upcoming,#plan .upcoming{margin:14px 2px 8px;font-size:14px;line-height:1.6;color:#40574a}
+#later:not(:empty){margin-top:17px;border-top:1px solid #d9e1d4}
+#plan .upcoming:empty{display:none}
+#hero .fields{margin-top:8px}
+#hero .roundLine{margin-top:9px}
+#hero section{padding:18px}
+#hero section h1{font-size:clamp(24px,6vw,30px);font-weight:750}
+#hero #ring{width:74px;height:74px}
+#hero #ring b{width:62px;height:62px}
+#list article.exercise:not(.checked) .check{box-shadow:inset 0 0 0 1px #b6c8b6;background:#f6faf4;color:#325744;font-size:25px}
+#list .rest{color:#254735;font-weight:600}
+#box>header{background:#f3f5ef;box-shadow:0 1px 0 #dce4d7;margin-bottom:12px;gap:5px;padding:10px 0}
+#box>header b{flex:1;letter-spacing:0;font-size:19px}
+#box>header button{font-size:14px;padding:0 11px}
+#box>header .soft{background:transparent;color:#4a6255}
+#box .item{padding:13px;margin-top:13px}
+#box .item strong{font-size:17px}
+#box .row button:disabled{opacity:.35}
+#box label{font-weight:550;font-size:13px}
+#box label input,#box label select{font-weight:400}
+#box .item .danger{color:#953e32;font-weight:450}
+#box .item summary{font-size:14px;color:#4d675b;font-weight:500;padding:10px 24px 8px 0}
+#box #editDays{margin:12px 0}
+#box .pickMore{background:#e0edd8;color:#254536;font-weight:600}
+#box .customMove{background:transparent;color:#355845;border:1px dashed #9dad98}
+#library #query{margin-top:14px}
+#results h3,#pool h3{display:flex;align-items:center;gap:7px;margin:18px 2px 8px}
+#results h3:after,#pool h3:after{content:'';height:1px;flex:1;background:#d5dfd0;margin-left:6px}
+#results .resultTitle+h3{margin-top:10px}
+#timer .timer{display:grid;gap:10px}
+#timer article{background:transparent;margin:0;padding:0;gap:8px}
+#timer .timer button{margin:0;background:white;font-weight:550;min-height:48px}
+#timer .timer button.chosen{background:#e1edd7;box-shadow:inset 0 0 0 1px #6e9068}
+#timer #pause{background:#c1fa65;font-weight:700;flex:2}
+#timer .timer article:last-child{margin-top:10px}
+#timer .timer article:last-child button{min-height:56px;font-size:18px}
+#timer h2{font-size:18px;margin:23px 0 12px}
+#timer #clock{background:#15241f;color:white;padding:30px 0;margin:0 0 18px;border-radius:24px;font-size:clamp(48px,17vw,82px);font-weight:650;letter-spacing:-1px}
+#timer #clock:before{display:block;content:attr(data-status);font-size:14px;color:#c1fa65;letter-spacing:1px;font-weight:500;margin-bottom:5px}
+#timer p{color:#53665b;font-size:14px;margin:16px 4px}
+footer{margin-top:26px;padding-top:15px;border-top:1px solid #dce3d7}
+@media(max-width:350px){#plan .actions button{font-size:12px}#box>header b{font-size:16px}#box>header button{padding:0 8px}}
 </style></head>
 <body>
 <header><b><img alt="" src="data:image/png;base64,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">随身练</b><aside><button id="g">健身房</button><button id="h">徒手</button></aside></header>
@@ -118,9 +171,9 @@ details .rest{background:#e6f3da;margin:0 0 8px}article details{min-width:0}
 #editDays{margin:10px 0}
 </style>
 <div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="edit()">编辑</button><button onclick="sharePlan()">分享</button><button aria-label="管理计划" onclick="manage()">•••</button></div>
-<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="fields actions"><button class="soft" onclick="planModes()" id="kind"></button><button class="soft" onclick="stats()">打卡日历 · 统计</button></div><button class="discover" onclick="discover()">发现训练计划 <span>8 套精选　›</span></button><div id="days"></div><div id="hero"></div><div id="list"></div></main>
+<dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><div class="fields actions"><button class="soft" onclick="planModes()" id="kind"></button><button class="soft" onclick="stats()">打卡统计</button><button class="discover" onclick="discover()">发现计划 ›</button></div><div id="days"></div><div id="hero"></div><div id="list"></div><div id="later"></div></main>
 <main hidden id="library"><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
-<main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>从动作卡开始休息时，倒计时会显示在底栏。加减时间只影响本次休息。</p></main>
+<main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>点时长直接开始。切回训练计划后，在底栏查看倒计时。</p></main>
 <footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>肌肉示意含 AI 生成的分步姿势，可能存在细节偏差。点「看真人」可对照原动作。真人演示采用 Free Exercise DB 的两张关键姿势图循环播放。动画速度不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
 <nav><button>训练计划</button><button>动作库</button><button>计时器</button></nav>
 <script src="plan.js"></script><script src="gym.js"></script>
@@ -158,8 +211,8 @@ function choose(id){
  if(currentPlan().flow)day=today;active=id;mode=currentPlan().mode;save('pg-mode',mode);save('pg-active',id);$('query').value='';show(0)
 }
 $('plans').onchange=e=>choose(e.target.value)
-function modal(title,html,back='box.close()'){
- box.innerHTML='<header><b>'+title+'</b><button class="soft" onclick="'+back+'">关闭</button></header>'+html
+function modal(title,html,back='box.close()',action=''){
+ box.innerHTML='<header><b>'+title+'</b><button class="soft" onclick="'+back+'">关闭</button>'+action+'</header>'+html
  if(!box.open)box.showModal()
  box.scrollTop=0
 }
@@ -223,13 +276,13 @@ function field(label,key,value,max=32,type='text'){
 }
 function editor(scroll=0){
  const d=draft.days[ed]
- modal(source?'编辑计划':'新计划','<button class="primary block" onclick="commitDraft()">保存计划</button>'+
+ modal(source?'编辑计划':'新计划',
  field('计划名称','planName',draft.name,32)+loopFields()+'<div id="editDays">'+Array.from(draft.flow?draft.days.map((_,i)=>i+1):labels,(l,i)=>'<button class="'+(i===ed?'on':'soft')+'" onclick="ed='+i+';editor()">'+l+'</button>').join('')+'</div>'+
  field((draft.flow?'Day '+(ed+1):'周'+labels[ed])+' · 训练主题','title',d.title,32)+
  (draft.flow?'<div class="fields"><button class="'+(d.items.length?'on':'soft')+'" onclick="picker()">训练日</button><button class="'+(!d.items.length?'on':'soft')+'" onclick="setRest()">休息日</button></div>':'')+
- '<button class="soft block" onclick="picker()">＋ 选动作 / 自定义</button>'+
+ '<button class="soft block pickMore" onclick="picker()">＋ 选动作 / 自定义</button>'+
  d.items.map((m,i)=>'<div class="item" data-i="'+i+'"><div class="row"><strong>'+esc(m.name)+'</strong><button aria-label="上移" '+(!i?'disabled':'')+' onclick="moveItem('+i+',-1)">↑</button><button aria-label="下移" '+(i===d.items.length-1?'disabled':'')+' onclick="moveItem('+i+',1)">↓</button><button class="danger" onclick="moveItem('+i+',0)">移除</button></div><div class="fields">'+field('组数','sets',m.sets,2,'numeric')+field('每组次数或时长','reps',m.reps,32)+'</div><div class="fields">'+field('重量 kg（可空）','kg',m.kg,7,'decimal')+field('组间休息秒数','rest',m.rest,4,'numeric')+'</div><details><summary>名称、部位及要点</summary>'+field('动作名称','name',m.name)+field('部位','part',m.part,20)+field('动作要点','tip',m.tip,240)+'</details></div>').join('')+
- (d.items.length?'':'<p>没有动作的日期为休息日。</p>')+'<button class="primary block saveBottom" onclick="commitDraft()">保存计划</button>','quit()')
+ (d.items.length?'':'<p>没有动作的日期为休息日。</p>'),'quit()','<button class="primary" onclick="commitDraft()">保存计划</button>')
  box.scrollTop=scroll
 }
 box.addEventListener('input',e=>{
@@ -249,7 +302,7 @@ let pool=[]
 function picker(){
  pool=[...gym,...moves].map(exercise)
  for(const p of [draft,...saved])for(const d of p.days)for(const m of d.items)if(!pool.some(x=>x.name===m.name))pool.push(m)
- modal('添加动作','<input id="pick" type="search" placeholder="搜索名称、器材或部位" oninput="filterPool()">'+filters('pick','filterPool')+'<button class="primary block" onclick="addItem(-1)">＋ 自定义动作</button><div id="pool"></div>','editor()')
+ modal('添加动作','<input id="pick" type="search" placeholder="搜索名称、器材或部位" oninput="filterPool()">'+filters('pick','filterPool')+'<button class="soft block customMove" onclick="addItem(-1)">＋ 自定义动作</button><div id="pool"></div>','editor()')
  filterPool()
 }
 function filterPool(){
@@ -744,7 +797,10 @@ function switchStats(i){period=['week','month','round'][i];anchor=civil();drawSt
 function current(){date=new Date();day=today=(date.getDay()+6)%7}
 current();applyRotation()
 function show(i){
- $('tools').hidden=i!==0;
+ $('tools').hidden=i!==0
+ document.querySelector('body>header aside').hidden=i===2
+ document.querySelector('footer').hidden=i===2
+ if(i===2)tick()
  document.querySelectorAll('main').forEach((m,j)=>{m.hidden=i!==j;tabs[j].className=i===j?'on':''})
  if(i===0)render()
  if(i===1){if(libraryMode!==mode){$('query0').value='';$('query1').value='';$('query').value=''}libraryMode=mode;search()}else mark()
@@ -779,13 +835,14 @@ function render(){
   const count=keys.filter(done).length,n=ids.length
   $('hero').innerHTML='<section><div><small>'+label+'</small><h1>'+esc(title)+'</h1>'+(r?'<small class="pace">'+(p.flow==='date'?'按日期推进':'按完成推进')+'</small>':'')+(target?'<small>'+esc(target)+'</small>':'')+'<span>'+(waiting?stamp(r.due)+' 开始':n?(count===n?'训练完成！':'已完成 '+count+' / '+n+' 项'):'给身体放一天假')+'</span></div>'+(n?'<div id="ring" style="--p:'+count/n*100+'%"><b>'+Math.round(100*count/n)+'%</b></div>':'')+'</section>'+
  (r&&totalDays?'<div class="roundLine"><progress max="'+totalDays+'" value="'+finished+'"></progress>本轮训练 '+finished+' / '+totalDays+' 天</div>':'')+
- '<p class="upcoming">'+upcoming(p,day,r,waiting)+'</p>'+
+ (n?'':'<p class="upcoming">'+upcoming(p,day,r,waiting)+'</p>')+
  (r?'<div class="fields"><button class="soft" onclick="actionMenu()">调整训练</button>'+
  (waiting?'<button class="primary" onclick="act(3)">提前训练</button>':!n?'<button class="primary" onclick="act(5)">结束休息日</button>':count===n?'<button class="primary" onclick="act(5)">进入下一天</button>':'')+'</div>':'')
  }
+ $('later').innerHTML=ids.length?'<p class="upcoming">'+upcoming(p,day,r,waiting)+'</p>':''
  progress()
  if(r&&undoStep?.id===active&&undoStep.when===now)$('hero').insertAdjacentHTML('beforeend','<button class="soft block" onclick="undoLast()">撤销上次完成</button>')
- $('list').innerHTML=ids.length?'<h2>动作清单　<small>'+(waiting?'待开始':'点圆圈完成打卡')+'</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],waiting?'':'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
+ $('list').innerHTML=ids.length?'<h2>动作清单<small>'+(waiting?'待开始':'点圆圈打卡')+'</small></h2>'+ids.map((i,j)=>card([i.name,i.part,dose(i),i.tip,i.rest],waiting?'':'<button aria-label="完成'+esc(i.name)+'" class="check"></button>')).join(''):'<button id="next" onclick="show(1)">浏览动作库 →</button>'
  document.querySelectorAll('.check').forEach((b,i)=>{
   const k=keys[i]
   const tile=b.closest('article'),head=tile.querySelector('header'),info=head.querySelector('div')
@@ -828,7 +885,8 @@ function search(){
  for(const p of saved)for(const d of p.days)for(const m of d.items)if(![...gym,...moves,...custom].some(a=>a[0]===m.name))custom.push([m.name,m.part,dose(m),m.tip,m.rest])
  highlight('query')
  const arr=(libraryMode==='g'?gym:moves).concat(custom).filter(m=>matchMove(m[0],m[1],'query')).map(row=>({name:row[0],row}))
- $('results').innerHTML='<h2>'+(libraryMode==='g'?'健身房':'徒手')+' · '+arr.length+' 个动作</h2>'+grouped(arr,m=>card(m.row))
+ const selected=$('query0').value
+ $('results').innerHTML='<h2 class="resultTitle">'+(selected||(libraryMode==='g'?'健身房':'徒手'))+'<small>'+arr.length+' 个动作</small></h2>'+(selected&&arr.length?arr.map(m=>card(m.row)).join(''):grouped(arr,m=>card(m.row)))
 }
 $('query').oninput=search
 let duration=60,left=60,end=0,paused=false
@@ -836,6 +894,8 @@ function tick(){
  if(end)left=Math.max(0,Math.ceil((end-Date.now())/1000))
  if(!left){end=0;paused=false}
  const time=[Math.floor(left/60),left%60].map(n=>String(n).padStart(2,'0')).join(':')
+ $('clock').dataset.status=end?'休息中':paused?'已暂停':left?'准备休息':'休息结束'
+ document.querySelectorAll('.timer article:first-child button').forEach((b,i)=>b.classList.toggle('chosen',duration===[30,60,90][i]))
  $('clock').textContent=time;tabs[2].textContent=!left?'休息结束':end?time:paused?'暂停 '+time:'计时器'
  tabs[2].toggleAttribute('data-rest',!!end||paused||!left)
  $('pause').textContent=end?'暂停':paused?'继续':left?'开始':'再来一次'
