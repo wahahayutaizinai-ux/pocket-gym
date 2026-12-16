@@ -541,11 +541,12 @@ const records=[["858","有氧","心肺","臀腿","跑步机快走"],
 ["475","核心","核心稳定","髋屈肌","登山跑"],
 ["694","臀部","臀大肌","大腿后侧","单腿臀桥"],
 ["595","核心","腹直肌","髋屈肌","反向卷腹"]]
+records.push(...[["gem28","腿部","小腿","","站姿提踵","保持躯干稳定，提起脚跟再缓慢落下。"],["gem30","胸部","上胸","","上斜器械推胸","背部贴稳靠垫，双手向斜上方推起，缓慢回收。"],["gem31","胸部","胸大肌","","站姿绳索夹胸","保持肘部微屈，双臂沿弧线向胸前合拢。"],["gem33","腿部","股四头肌","","史密斯深蹲","全脚掌稳定支撑，屈髋屈膝下蹲后站起。"],["gem34","背部","背阔肌","","器械辅助引体向上","双膝稳靠辅助垫，双肘向下拉，控制身体回落。"],["gem35","腿部","臀腿","","保加利亚分腿蹲","后脚搭在凳上，前腿稳定下蹲起身，两侧交替。","2 组 × 每侧 8 次"],["gem36","腿部","股四头肌","","哈克深蹲","背部贴靠垫，双脚踩稳踏板，沿轨道屈伸双腿。"],["gem37","胸部","胸大肌","","双杠臂屈伸","保持肩部稳定，身体略前倾，控制下降幅度再撑起。"],["gem38","背部","背阔肌","","宽握引体向上","双手宽于肩握杠，双肘下拉，避免摆动。"],["gem39","背部","背阔肌","","引体向上","稳定躯干向上拉起，控制下降速度。"],["gem40","背部","背阔肌","","单臂高位下拉","单手握住高位把手，肘部向髋部方向拉，两侧交替。","2 组 × 每侧 8 次"],["gem41","背部","中背","","T杠划船","髋部后移保持俯身，将把手拉向腹部后还原。"],["gem43","肩部","三角肌","","站姿杠铃推肩","收紧核心，将杠铃从肩前上推，再控制下放。"],["gem44","肩部","三角肌后束","","反向蝴蝶机飞鸟","胸部贴靠垫，双臂向两侧展开，控制回程。"],["gem45","肩部","三角肌后束","","绳索面拉","将绳索拉向面部，两手分开，避免耸肩。"],["gem46","臀部","臀大肌","","器械臀推","髋部抵住软垫，伸髋顶起，避免腰部过度后仰。"],["gem47","腿部","大腿内侧","","坐姿器械夹腿","双腿向中间合拢，控制速度还原。"],["gem48","腿部","臀腿","","哑铃相扑深蹲","宽站距，双手在身前握哑铃，膝盖朝脚尖方向。"],["gem51","核心","腹部","","仰卧起坐","屈膝躺好，缓慢起身，避免双手拉颈。"],["gem52","核心","腹部","","仰卧屈膝收腿","保持腰背稳定，屈膝收腿后缓慢伸出。"],["gem54","核心","腹斜肌","","俄罗斯转体","保持躯干稳定，双手随上身转向两侧。"]])
 const catalog=new Map(records.map(row=>[row[4],row]))
 gym[12][0]='哑铃直腿硬拉'
 moves[3]=['前臂平板支撑','核心','2 组 × 20 秒','双肘位于肩下，前臂和脚尖支撑，保持肩、髋、踝成一线。']
 for(const [id,part,main,aux,name,tip,dose] of records){
- if(tip)gym.push([name,part,dose||(name.includes('单臂')||name.includes('后踢')||name.includes('反向箭步')||name.includes('体侧屈')?'2 组 × 每侧 8 次':'2 组 × 10 次'),tip])
+ if(tip)(['gem28','gem51','gem52','gem54'].includes(id)?moves:gym).push([name,part,dose||(name.includes('单臂')||name.includes('后踢')||name.includes('反向箭步')||name.includes('体侧屈')?'2 组 × 每侧 8 次':'2 组 × 10 次'),tip])
 }
 for(const m of [...gym,...moves])if(catalog.has(m[0]))m[1]=catalog.get(m[0])[1]
 const groups=['胸部','背部','肩部','二头','三头','臀部','腿部','核心','有氧','自定义']
@@ -553,6 +554,7 @@ const groupOf=n=>catalog.get(n)?.[1]||'自定义'
 function gear(n){
  if(!catalog.has(n))return '自定义'
  if(moves.some(m=>m[0]===n))return '徒手'
+ if(['站姿提踵','仰卧起坐','仰卧屈膝收腿','俄罗斯转体'].includes(n))return '徒手'
  if(n.includes('哑铃'))return '哑铃'
  if(/杠铃|曲杠/.test(n))return '杠铃'
  if(/绳索|高位下拉/.test(n))return '绳索'
@@ -588,12 +590,14 @@ function media(n){
  if(!row)return ''
  const [id,part,main,aux]=row
  const anatomy=["44","182","427","80","490","634","871","674","85","245","128","292","596","45","225","755"].includes(id)
- const file='gifs/'+id+(anatomy?'-v2.webp':'-poses.webp')
- const photo='gifs/'+id+'.gif'
+ const added=id.startsWith('gem')
+ const updated={"3":55,"44":32,"113":53,"321":50,"463":29,"512":49,"749":56}[id]
+ const file=added?'gifs/'+id+'.webp':updated?'gifs/gem'+updated+'.webp':'gifs/'+id+(anatomy?'-v2.webp':'-poses.webp')
+ const photo=id==='gem43'?'gifs/gem42.webp':added?'backup/exercises/Gemini_Generated_Gif ('+id.slice(3)+').gif':'gifs/'+id+'.gif'
  const first=[].includes(+id)?photo:file
  return '<div class="demo"><div><b>'+(part==='有氧'?'提升':'主练')+' '+main+'</b>'+(aux?'<span>'+(part==='有氧'?'带动':'辅助')+' '+aux+'</span>':'')+'</div>'+
  '<img loading="lazy" width="300" height="200" src="'+first+'" data-demo="'+file+'" data-photo="'+photo+'" alt="'+esc(n)+' · 动作示范" onerror="failedDemo(this)">'+
- '<aside><button onclick="toggleGif(this)" '+(id==='546'&&first===file?'hidden':'')+'>暂停</button><button onclick="swapDemo(this)">'+(first===file?'看真人':'看示意')+'</button></aside></div>'
+ '<aside><button onclick="toggleGif(this)" '+(id==='546'&&first===file?'hidden':'')+'>暂停</button><button '+(added&&id!=='gem43'?'hidden':'')+' onclick="swapDemo(this)">'+(id==='gem43'?'切换版本':first===file?'看真人':'看示意')+'</button></aside></div>'
 }
 function setDemo(pic,src){
  const parent=pic.parentNode
@@ -602,7 +606,7 @@ function setDemo(pic,src){
  pic.hidden=false
  pause.hidden=src==='gifs/546-poses.webp'
  pause.textContent='暂停'
- swap.textContent=src===pic.dataset.photo?'看示意':'看真人'
+ swap.textContent=pic.dataset.demo==='gifs/gem43.webp'?'切换版本':src===pic.dataset.photo?'看示意':'看真人'
  pic.src=src
 }
 function swapDemo(btn){

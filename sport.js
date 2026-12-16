@@ -7,27 +7,23 @@ function focusParts(title,items){
 function projected(p,r,n,i){
  if(!r)return {item:weekPlan(p).days[i]}
  const offset=n-Math.max(civil(),r.due)
- if(offset<0&&n>=civil())return {}
- const index=r.pos+offset,len=p.days.length,pos=((index%len)+len)%len
- return {item:p.days[index>=0&&index<len?slot(r,pos):pos],pos,round:r.round+Math.floor(index/len)}
+ if(offset<0)return {}
+ const index=r.pos+offset,len=p.days.length,pos=index%len
+ return {item:p.days[index<len?slot(r,pos):pos],pos,round:r.round+Math.floor(index/len)}
 }
 function previewDate(n,i,p,r){
  const {item,pos,round}=projected(p,r,n,i)
  const ids=item?.items||[],parts=focusParts(item?.title||'',ids)
- const label=stamp(n)+(item&&r?(round>0?' · 第 '+round+' 轮':' · 周期参考')+' · Day '+(pos+1)+' / '+p.days.length:' · 周'+labels[i])
- const past=n<civil()
- const rows=past?historyRows().filter(x=>x.when===n):[]
- const savedReports=past?reports.filter(x=>x.when===n):[]
- const history=past?'<div class="panel"><strong>当日记录 · '+(rows.length||savedReports.length?'已训练':'无打卡')+'</strong>'+savedReports.map(a=>button('训练报告 · '+esc(a.title),'openReport('+reports.indexOf(a)+')','block soft')).join('')+rows.map(a=>'<p>'+esc(a.title+' · '+a.name+' '+(a.dose||''))+'</p>').join('')+'</div>':''
- const note=past?(r?'按当前循环每天一步倒推，仅供参考。':'按当前周计划回看，仅供参考。'):p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
+ const label=stamp(n)+(item&&r?' · 第 '+round+' 轮 · Day '+(pos+1)+' / '+p.days.length:' · 周'+labels[i])
+ const note=p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
  const title=item?.title||'顺延休息'
  $('hero').innerHTML='<section>'+line('<div class="topic"><small>'+label+'</small><h1>'+esc(title)+'</h1><span>'+esc(ids.length?(parts.join(' · ')===title?'训练预览':parts.join(' · ')):item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span><div class="facts">'+(ids.length?ids.length+' 个动作 / '+sum(ids,m=>m.sets)+' 组':'')+'</div></div>',ids.length?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):'')+mainBtn('返回今天','current();show(0)')+'</section><p class="muted">'+note+'</p>'
- $('list').innerHTML=history+(ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join(''):'')
+ $('list').innerHTML=ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join(''):''
  $('later').innerHTML=''
  document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
 }
-function physique(counts,back){
- visibleMuscles=counts
+function physique(counts,back,heat=false){
+ if(!heat)visibleMuscles=counts
  const regions=back?{
  背部:'M402 59L380 78L347 97Q375 100 346 132L349 175L363 214L402 224Z',
  肩部:'M344 130L318 147Q319 95 355 98L368 106Z',
@@ -44,6 +40,16 @@ function physique(counts,back){
  const mid=back?402:158
  const mask=Object.entries(regions).filter(([k])=>counts[k]).map(([,d])=>'<path d="'+d+'"/>').join('')
  const img='<image href="muscles.webp" width="560" height="560"/>'
+ if(heat){
+  const layers=[1,3].map(level=>{
+   const zone='heat'+mid+'x'+level
+   const paths=Object.entries(regions).filter(([k])=>counts[k]>=level).map(([,d])=>'<path d="'+d+'"/><path transform="translate('+(mid*2)+' 0) scale(-1 1)" d="'+d+'"/>').join('')
+   const color=level===3?'.98 .18 .01':'1 .61 .31'
+   const [red,green,blue]=color.split(' ')
+   return '<defs><clipPath id="'+zone+'">'+paths+'</clipPath><filter id="tint'+zone+'" color-interpolation-filters="sRGB"><feColorMatrix values="'+red+' 0 0 0 .26 0 '+green+' 0 0 .05 0 0 '+blue+' 0 0 0 0 0 1 0"/></filter></defs><g clip-path="url(#'+zone+')"><g filter="url(#tint'+zone+')">'+img+'</g></g>'
+  }).join('')
+  return '<svg class="bodymap" viewBox="'+(mid-121)+' 0 242 560" aria-label="'+(back?'背面':'正面')+'"><defs></defs>'+img+layers+'</svg>'
+ }
  return '<button class="physique" aria-label="查看'+(back?'正面':'背面')+'肌群" onclick="this.outerHTML=physique(visibleMuscles,'+!back+')"><svg viewBox="'+(mid-121)+' 0 242 560" overflow="hidden"><defs><clipPath id="focusZones">'+mask+mask.replaceAll('<path ','<path transform="translate('+(mid*2)+' 0) scale(-1 1)" ')+'</clipPath><filter id="warmMuscle" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.12" intercept=".21"/><feFuncG type="linear" slope=".65" intercept=".055"/><feFuncB type="linear" slope=".33" intercept=".015"/></feComponentTransfer></filter></defs>'+img+'<g clip-path="url(#focusZones)"><g filter="url(#warmMuscle)">'+img+'</g></g></svg></button>'
 }
 let page=0,home,shiftWeek=0,favOnly=false,selectedReport,scope='week',metric='',slideX
@@ -71,12 +77,6 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0)
 const line=(a,b)=>'<div class="line">'+a+b+'</div>'
 const button=(name,fn,cls='soft')=>'<button class="'+cls+'" onclick="'+fn+'">'+name+'</button>'
 const mainBtn=(n,f)=>button(n,f,'primary block big')
-function bodyMap(counts,back=false){
- const areas=back?['肩部','背部','三头','臀部','腿部','腿部']:['肩部','胸部','二头','核心','腿部','腿部']
- const shapes=['M19 22Q6 23 6 39L16 34Z',back?'M20 22L34 19V52L24 58L17 35Z':'M18 34L21 23L34 24V40Q22 43 18 34', 'M6 40L15 36L12 54L4 56Z',back?'M20 56L34 60V74Q19 78 18 70Z':'M21 42L34 43V66L23 60Z','M18 75L33 76L31 99L21 101Z','M21 104L30 102L28 125H24L19 112Z']
- const side='<path fill="#84988c" d="M35 17L18 22L7 30L1 78L7 77L17 45L21 56L17 74L22 102L19 113L23 128L19 134H30L34 80L35 78Z"/>'+shapes.map((d,i)=>'<path d="'+d+'" fill="'+(counts[areas[i]]?counts[areas[i]]>=3?'#55c054':'#befa63':'#53695e')+'"/>').join('')
- return '<svg class="bodymap" viewBox="0 0 70 136" aria-label="'+(back?'背面':'正面')+'"><ellipse cx="35" cy="9" rx="7" ry="9" fill="#879b90"/>'+side+'<g transform="translate(70) scale(-1 1)">'+side+'</g></svg>'
-}
 function weekPlan(p){
  if(!rotation||!shiftWeek||p.flow||rotation.ids[weekIndex()]!==(active||mode))return p
  const id=rotation.ids[((weekIndex()+shiftWeek)%rotation.ids.length+rotation.ids.length)%rotation.ids.length]
@@ -93,9 +93,13 @@ function calendarUI(p,r,dates){
 }
 function selectDate(n,i){
  const {p,r}=home
+ if(n>civil()){previewDate(n,i,p,r);return}
  if(n===civil()){current();show(0);return}
- if(n<civil()&&!r&&!shiftWeek){day=i;render();return}
- previewDate(n,i,p,r)
+ if(!r&&!shiftWeek){day=i;render();return}
+ const rows=historyRows().filter(x=>x.when===n)
+ const delta=n-civil()
+ let plan=r?delta===0?p.days[slot(r)]:p.flow==='date'&&n>=r.due?p.days[(r.pos+n-r.due)%p.days.length]:null:weekPlan(p).days[i]
+ modal(stamp(n),reports.filter(a=>a.when===n).map(a=>button('训练报告 · '+esc(a.title),'box.close();openReport('+reports.indexOf(a)+')','block soft')).join('')+rows.map(a=>'<p>'+esc(a.title+' · '+a.name+' '+(a.dose||''))+'</p>').join('')+(plan?'<h2>计划 · '+esc(plan.title)+'</h2>'+plan.items.map(x=>'<p>'+esc(x.name+' · '+dose(x))+'</p>').join(''):!rows.length?'<p>暂无记录。循环按实际进度安排。</p>':'')+mainBtn('回到今天','box.close();current();show(0)'))
 }
 function heroUI(){
  const {p,r,d,ids,keys,done,title,target,totalDays,finished,waiting,key}=home
@@ -308,7 +312,7 @@ function analytics(){
  '<div class="panel">'+metrics([['训练次数',sum(bars,x=>x)],['累计时长',padTime(sum(range,a=>a.ms))],['完成组数',sum(list,m=>completed(m).length)],['容量 kg',volumeAll(list)]])+
  '<div class="bars">'+bars.map((n,i)=>'<i title="'+stamp(days[i])+' · '+n+' 次" style="height:'+Math.max(4,n*100/Math.max(1,...bars))+'%"></i>').join('')+'</div>'+line('<small>'+stamp(start)+'</small>','<small>今天</small>')+
  '<small>时长、组数、容量仅统计逐组训练。容量按 kg × 数字次数计算，时长和文字次数不计。</small></div>'+
- '<div class="panel"><h2>肌群频率</h2>'+line(bodyMap(freq)+bodyMap(freq,true),'<div>'+ (Object.entries(freq).sort((a,b)=>b[1]-a[1]).map(([x,y])=>'<p>'+esc(x)+'　'+y+' 次</p>').join('')||'暂无训练')+'</div>')+'<small>正面 / 背面　·　浅绿 1–2 次，深绿 3 次以上</small></div>'+
+ '<div class="panel"><h2>肌群频率</h2>'+line(physique(freq,false,true)+physique(freq,true,true),'<div>'+ (Object.entries(freq).sort((a,b)=>b[1]-a[1]).map(([x,y])=>'<p>'+esc(x)+'　'+y+' 次</p>').join('')||'暂无训练')+'</div>')+'<small>正面 / 背面　·　浅橙 1–2 次，深橙 3 次以上</small></div>'+
  '<div class="panel"><h2>单项重量 · 历史 PR</h2>'+(names.length?'<select onchange="metric=this.value;analytics()">'+names.map(n=>'<option '+(n===metric?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><strong>'+record(metric)+' kg</strong>　最近 '+points.length+' 次训练<svg viewBox="0 0 290 103" width="100%"><polyline fill="none" stroke="#34784b" stroke-width="3" points="'+dots.join(' ')+'"/>'+dots.map(([x,y],i)=>'<circle r="4" cx="'+x+'" cy="'+y+'" fill="#14271f"/><text x="'+x+'" y="'+(y-6)+'" font-size="10" text-anchor="middle">'+points[i]+'</text>').join('')+'</svg>':'完成逐组训练后显示重量曲线。')+'</div>'+
  '<h2>历史训练</h2>'+range.slice().reverse().map(a=>button(stamp(a.when)+' · '+esc(a.title)+'　'+minutes(a),'openReport('+reports.indexOf(a)+')','soft block')).join('')+button('查看打卡与循环记录','stats()','soft block')
 }
