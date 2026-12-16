@@ -1,0 +1,274 @@
+let page=0,home,shiftWeek=0,favOnly=false,selectedReport,scope='week',metric='',slideX
+const preferences=JSON.parse(localStorage.getItem('pg-prefs')||'{}'),favorites=preferences.favorites??=[]
+const reports=book.reports??=[]
+const putPrefs=()=>save('pg-prefs',JSON.stringify(preferences))
+const icon=i=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+[
+'M2 10v4m3-8v12m3-10v8m0-4h8m0-4v8m3-10v12m3-8v4',
+'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+'M4 20v-6m8 6V4m8 16V9',
+'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m5 5 2-2m-9 5v4l3 1'
+][i]+'"/></svg>'
+function bootSport(){
+ document.querySelectorAll('nav button').forEach((b,i)=>b.innerHTML=icon(i)+b.textContent)
+ $('quick').innerHTML=icon(4)
+ $('days').ontouchstart=e=>slideX=e.touches[0].clientX
+ $('days').ontouchend=e=>{const dx=e.changedTouches[0].clientX-slideX;if(Math.abs(dx)>46){shiftWeek+=Math.sign(-dx);render()}}
+ if(book.live&&!book.live.paused)track()
+}
+const padTime=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')
+const muscle=m=>catalog.get(m.name)?.[1]||m.part
+const partsOf=items=>[...new Set(items.map(muscle))]
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0)
+const line=(a,b)=>'<div class="line">'+a+b+'</div>'
+const button=(name,fn,cls='soft')=>'<button class="'+cls+'" onclick="'+fn+'">'+name+'</button>'
+const mainBtn=(n,f)=>button(n,f,'primary block big')
+function bodyMap(counts,back=false){
+ const areas=back?['肩部','背部','三头','臀部','腿部','腿部']:['肩部','胸部','二头','核心','腿部','腿部']
+ const shapes=['M19 22Q6 23 6 39L16 34Z',back?'M20 22L34 19V52L24 58L17 35Z':'M18 34L21 23L34 24V40Q22 43 18 34', 'M6 40L15 36L12 54L4 56Z',back?'M20 56L34 60V74Q19 78 18 70Z':'M21 42L34 43V66L23 60Z','M18 75L33 76L31 99L21 101Z','M21 104L30 102L28 125H24L19 112Z']
+ const side='<path fill="#84988c" d="M35 17L18 22L7 30L1 78L7 77L17 45L21 56L17 74L22 102L19 113L23 128L19 134H30L34 80L35 78Z"/>'+shapes.map((d,i)=>'<path d="'+d+'" fill="'+(counts[areas[i]]?counts[areas[i]]>=3?'#55c054':'#befa63':'#53695e')+'"/>').join('')
+ return '<svg class="bodymap" viewBox="0 0 70 136" aria-label="'+(back?'背面':'正面')+'"><ellipse cx="35" cy="9" rx="7" ry="9" fill="#879b90"/>'+side+'<g transform="translate(70) scale(-1 1)">'+side+'</g></svg>'
+}
+function weekPlan(p){
+ if(!rotation||!shiftWeek||p.flow||rotation.ids[weekIndex()]!==(active||mode))return p
+ const id=rotation.ids[((weekIndex()+shiftWeek)%rotation.ids.length+rotation.ids.length)%rotation.ids.length]
+ return saved.find(x=>x.id===id)||basePlan(id)
+}
+function calendarUI(p,r,dates){
+ const rows=historyRows()
+ $('days').innerHTML=dates.map((d,i)=>{
+ const n=civil(d)+7*shiftWeek,t=civil(),delta=n-t
+ const planned=r?delta===0&&! (r.due>t)?p.days[slot(r)]:p.flow==='date'&&n>=r.due?p.days[(r.pos+n-r.due)%p.days.length]:null:weekPlan(p).days[i]
+ const state=(rows.some(x=>x.when===n)||reports.some(a=>a.when===n))?'hit':planned&&!planned.items.length?'off':delta<0?'miss':'future'
+ return '<button class="'+state+(delta===0?' today':'')+(!shiftWeek&&!r&&i===day?' picked':'')+'" onclick="selectDate('+n+','+i+')" aria-label="'+stamp(n)+' '+({hit:'有打卡',off:'休息',miss:'未打卡',future:'待训练'})[state]+'">'+labels[i]+'<b>'+Number(stamp(n).slice(-2))+'</b><i></i></button>'
+ }).join('')
+}
+function selectDate(n,i){
+ const {p,r}=home
+ if(!r&&!shiftWeek){day=i;render();return}
+ const rows=historyRows().filter(x=>x.when===n)
+ const delta=n-civil()
+ let plan=r?delta===0?p.days[slot(r)]:p.flow==='date'&&n>=r.due?p.days[(r.pos+n-r.due)%p.days.length]:null:weekPlan(p).days[i]
+ modal(stamp(n),reports.filter(a=>a.when===n).map(a=>button('训练报告 · '+esc(a.title),'box.close();openReport('+reports.indexOf(a)+')','block soft')).join('')+rows.map(a=>'<p>'+esc(a.title+' · '+a.name+' '+(a.dose||''))+'</p>').join('')+(plan?'<h2>计划 · '+esc(plan.title)+'</h2>'+plan.items.map(x=>'<p>'+esc(x.name+' · '+dose(x))+'</p>').join(''):!rows.length?'<p>暂无记录。循环按实际进度安排。</p>':'')+mainBtn('回到今天','box.close();current();show(0)'))
+}
+function heroUI(){
+ const {p,r,d,ids,keys,done,title,target,totalDays,finished,waiting,key}=home
+ const n=ids.length,count=keys.filter(done).length,percent=n?Math.round(100*count/n):0
+ const sets=sum(ids,m=>m.sets),mins=Math.ceil(sum(ids,m=>{
+  const match=m.reps.match(/(\d+)\s*(分钟|秒)/)
+  return m.sets*(match?+match[1]*(match[2]==='分钟'?60:1):45)+(m.sets-1)*m.rest
+ })/60)
+ const parts=partsOf(ids),counts=Object.fromEntries(parts.map(x=>[x,1]))
+ const dateLabel=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · '+(r?'第 '+r.round+' 轮 / Day '+(r.pos+1):'周'+labels[day])
+ const last=reports.findLast(a=>a.key===key&&a.complete)
+ const cta=waiting?mainBtn('提前训练','act(3)'):!n?r?mainBtn('结束休息日','act(5)'):mainBtn('浏览动作库','show(1)'):count===n?mainBtn('查看训练报告',last?'openReport('+reports.indexOf(last)+')':'quickReport()'):mainBtn(count?'继续训练':'开始训练','beginWorkout()')
+ const weekly=r?0:p.days.filter((x,i)=>x.items.length&&x.items.every((m,j)=>{
+ const base=(active||mode)+new Date(date.getFullYear(),date.getMonth(),date.getDate()+i-today).toDateString()
+ const k=base+'-'+m.name+(active?'-'+x.items.slice(0,j).filter(y=>y.name===m.name).length:'')
+ return checks[k]||book.log[base]?.done[k]})).length
+ const number=r?finished:weekly
+ home.finished=number
+ const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
+ $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
+ '<section>'+line('<div class="topic"><small>'+dateLabel+'</small><h1>'+esc(title)+'</h1><span>'+esc(waiting?stamp(r.due)+' 开始':target||parts.join(' · ')||'今天好好休息')+'</span></div>',n?bodyMap(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
+ (n?'<div class="facts">约 '+mins+' 分钟　 /　 '+n+' 个动作　 /　 '+sets+' 组</div>':'')+cta+'</section>'+
+ '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
+ (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
+ (latest&&latest!==last?button('今日训练报告','openReport('+reports.indexOf(latest)+')'):'')+'</div>'
+}
+function star(b){
+ const name=b.dataset.name,i=favorites.indexOf(name)
+ if(i<0)favorites.push(name);else favorites.splice(i,1)
+ putPrefs();b.textContent=i<0?'♥':'♡'
+ if(favOnly&&i>=0)search()
+}
+function card([name,part,reps,tip,rest],action=''){
+ const demo=media(name),src=demo.match(/src="([^"]+)"/)?.[1]
+ const error=/蹲|腿举/.test(name)?'膝盖内扣、脚跟抬起':/推|卧撑/.test(name)?'耸肩、下放过快':/弯举|划船|下拉/.test(name)?'躯干摆动借力、回程失控':/卷腹|支撑/.test(name)?'屏息或用颈部代偿':'借惯性甩动、忽略还原过程'
+ return '<article class="exercise tile"><header><button class="tileInfo" aria-expanded="false" onclick="expandMove(this)">'+(src?'<img loading="lazy" src="'+src+'" alt="">':'<span class="placeholder">'+icon(0)+'</span>')+'<span><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(gear(name))+'</small><small>'+esc(reps)+(rest?' · 休 '+rest+'s':'')+'</small></span></button>'+ (action||'<button aria-label="收藏动作" data-name="'+esc(name)+'" onclick="star(this)">'+(favorites.includes(name)?'♥':'♡')+'</button>')+'</header><div hidden class="teach"><template>'+demo+'</template><p>'+esc(tip||'按个人计划执行')+'</p><p>常见错误 · '+error+'</p>'+(rest?button('休息 '+rest+' 秒','restFor('+rest+')','rest'):'')+'</div></article>'
+}
+function expandMove(b){
+ const el=b.closest('article').querySelector('.teach')
+ el.hidden=!el.hidden;b.setAttribute('aria-expanded',String(!el.hidden))
+ const t=el.querySelector('template');if(t)t.replaceWith(t.content)
+}
+
+const completed=m=>m.rows.filter(x=>x.ok)
+const volume=m=>sum(completed(m),x=>/^\d{1,5}(?:\s*次)?$/.test(x.reps)?Number(x.kg)*parseInt(x.reps,10):0)
+const volumeAll=a=>Math.round(sum(a,volume)*100)/100
+const minutes=a=>a.ms==null?'—':padTime(a.ms)
+const workouts=a=>a.moves.filter(m=>completed(m).length)
+const previous=name=>reports.flatMap(x=>x.moves).filter(m=>m.name===name&&completed(m).length)
+const best=m=>Math.max(0,...completed(m).map(x=>Number(x.kg)))
+const record=name=>Math.max(0,...previous(name).map(best))
+function rowsFor(m){
+ return Array.from({length:m.sets},()=>({kg:m.kg,reps:m.reps.replace(/^(\d+)\s*次$/,'$1'),ok:false}))
+}
+function beginWorkout(){
+ if(book.live)return show(5)
+ const {ids,p,key,keys,title,r,finished,totalDays}=home
+ const list=ids.map((m,i)=>({...m,key:keys[i],rows:rowsFor(m)})).filter(m=>!home.done(m.key))
+ if(!list.length)return quickReport()
+ book.live={key,keys,id:active||mode,plan:p.name,title,round:r?.round,pos:r?.pos,finished,totalDays,moves:list,index:0,t:Date.now(),ms:0}
+ writeBook();show(5)
+}
+function track(){
+ const s=book.live
+ if(s&&!s.paused){s.ms+=Math.max(0,Date.now()-s.t);s.t=Date.now()}
+}
+function pulse(){
+ const s=book.live
+ if(!s||page!==5)return
+ if($('elapsed'))$('elapsed').textContent=padTime(s.ms+(s.paused?0:Date.now()-s.t))
+ if($('restTime')){
+  const n=Math.ceil((s.until-Date.now())/1000)
+  if(n<=0){s.until=0;$('restBar').remove();writeBook()}
+  else $('restTime').textContent=padTime(n*1000)
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(book.live){track();writeBook();pulse()}})
+window.addEventListener('pagehide',()=>{if(book.live){track();writeBook()}})
+function saveLive(redraw=true){track();writeBook();if(redraw)paintWorkout()}
+function updateRow(i,k,b){
+ const v=b.value.trim()
+ if((k==='kg'&&v!==''&&!/^\d{1,4}(\.\d{1,2})?$/.test(v))||(k==='reps'&&!v)){
+  b.value=book.live.moves[book.live.index].rows[i][k];flash('请填写有效的重量与次数');return
+ }
+ book.live.moves[book.live.index].rows[i][k]=v;saveLive(false)
+}
+function toggleSet(i){
+ const s=book.live,m=s.moves[s.index],x=m.rows[i]
+ if(!x.ok&&Number(x.kg)>0&&/\d+\s*[–—~至-]\s*\d+/.test(x.reps)){flash('请输入这一组实际完成的次数');const input=document.querySelectorAll('.setRow input')[2*i+1];input.focus();input.select();return}
+ x.ok=!x.ok
+ s.until=x.ok&&preferences.rest!==false&&m.rest&&completed(m).length<m.rows.length?Date.now()+1000*m.rest:0
+ saveLive()
+}
+function restChange(n){
+ const s=book.live
+ s.until=n?Math.max(Date.now(),s.until+1000*n):0
+ if(!n||s.until<=Date.now())$('restBar')?.remove()
+ saveLive(false);pulse()
+}
+function editSets(delta){
+ const s=book.live,m=s.moves[s.index]
+ if(delta>0&&m.rows.length<99)m.rows.push({...m.rows.at(-1),ok:false})
+ if(delta<0&&m.rows.length>1&&(!m.rows.at(-1).ok||confirm('移除已记录的最后一组？')))m.rows.pop()
+ saveLive()
+}
+function pauseSession(){
+ const s=book.live
+ track()
+ if(!s.paused){s.remaining=Math.max(0,(s.until||0)-Date.now());s.until=0}
+ else{s.until=s.remaining?Date.now()+s.remaining:0;s.t=Date.now()}
+ s.paused=!s.paused;saveLive()
+}
+function replaceMove(){
+ const s=book.live,m=s.moves[s.index]
+ if(completed(m).length)return flash('请先取消这个动作已完成的组')
+ pool=[...gym,...moves].map(exercise)
+ for(const p of saved)for(const d of p.days)for(const a of d.items)if(!pool.some(x=>x.name===a.name))pool.push(a)
+ modal('替换本次动作','<input placeholder="搜索动作" oninput="filterSwap(this.value)"><div id="swapList"></div>')
+ filterSwap('')
+}
+function filterSwap(q){
+ $('swapList').innerHTML=pool.map((m,i)=>m.name.includes(q)?button(esc(m.name),'swapMove('+i+')','soft block'):'').join('')
+}
+function swapMove(i){
+ const s=book.live,m=s.moves[s.index],a=clone(pool[i])
+ s.moves[s.index]={...a,key:m.key,rows:rowsFor(a)}
+ box.close();saveLive()
+}
+function jump(i){book.live.until=0;book.live.index=i;saveLive();scrollTo(0,0)}
+function paintWorkout(){
+ const s=book.live,i=s.index,m=s.moves[i],old=previous(m.name).at(-1),scroll=window.scrollY
+ $('workout').innerHTML=line(button(s.paused?'继续':'暂停','pauseSession()'),'<strong id="elapsed">'+minutes(s)+'</strong>'+button('结束','endSession()','danger soft'))+
+ (s.paused?'<section class="hold"><h1>训练已暂停</h1>'+mainBtn('继续训练','pauseSession()')+'</section>':
+ line('<div><small>动作 '+(i+1)+' / '+s.moves.length+'　·　'+esc(m.part)+'</small><h1>'+esc(m.name)+'</h1></div>',button('替换','replaceMove()'))+
+ (media(m.name)||'<div class="panel placeholderWide">'+icon(0)+' 自定义动作</div>')+'<p>'+esc(m.tip)+'</p><div class="panel"><small>上次 · '+(old?esc(completed(old).map(x=>(x.kg?x.kg+' kg × ':'')+x.reps).join(' / ')):'暂无逐组记录')+'</small>'+
+ '<p class="muted">目标 '+esc(m.reps)+' · 填实际次数可计算容量</p><div class="setRow"><b>组</b><b>重量 kg</b><b>次数 / 时长</b><b>完成</b></div>'+
+ m.rows.map((x,j)=>'<div class="setRow '+(x.ok?'ok':'')+'"><b>'+(j+1)+'</b>'+['kg','reps'].map(k=>'<input aria-label="第'+(j+1)+'组'+k+'" '+(k==='kg'?'inputmode="decimal"':'')+' maxlength="32" placeholder="自重" value="'+esc(x[k])+'" onchange="updateRow('+j+',\''+k+'\',this)">').join('')+button(x.ok?'✓':'○','toggleSet('+j+')',x.ok?'primary':'soft')+'</div>').join('')+
+ line(button('− 一组','editSets(-1)'),'<small>休息 '+m.rest+' 秒</small>'+button('＋ 一组','editSets(1)'))+'</div>'+
+ '<div class="dock">'+(s.until>Date.now()?'<div id="restBar" class="line"><b id="restTime"></b>'+button('−15','restChange(-15)')+button('+15','restChange(15)')+button('跳过','restChange(0)')+'</div>':'')+
+ '<div class="fields">'+(i?button('上一项','jump('+(i-1)+')'):'')+(i<s.moves.length-1?mainBtn('下一项 →','jump('+(i+1)+')'):mainBtn('结束训练','endSession()'))+'</div></div>')
+ pulse();window.scrollTo(0,scroll)
+}
+function endSession(){
+ const s=book.live
+ if(!confirm(workouts(s).length?'结束训练？仅完整完成的动作计入计划打卡，已练组数都会保存。':'还没有完成任何组，退出本次训练？'))return
+ track();delete book.live
+ if(!workouts(s).length){writeBook();current();show(0);return}
+ s.when=civil()
+ s.pr=workouts(s).filter(m=>record(m.name)>0&&best(m)>record(m.name)).map(m=>m.name+' '+best(m)+' kg')
+ const e=book.log[s.key]??={id:s.id,round:s.round,title:s.plan+' · '+s.title,done:{}}
+ for(const m of workouts(s))if(m.rows.every(x=>x.ok)){
+  e.done[m.key]={when:s.when,name:m.name,dose:completed(m).length+' 组 · '+completed(m).map(x=>(x.kg?x.kg+' kg × ':'')+x.reps).join(' / ')}
+ }
+ const r=book.runs[s.id],p=saved.find(a=>a.id===s.id)
+ const complete=s.keys.every(k=>checks[k]||e.done[k])
+ s.complete=complete
+ if(complete&&!s.round)s.finished++
+ if(complete&&s.round&&r&&p&&loopKey(p,r)===s.key){
+  s.finished++;goNext(p,r)
+ }
+ undoStep=null;reports.push(s);writeBook();current();openReport(reports.length-1)
+}
+function openReport(i){selectedReport=reports[i];show(6)}
+function quickReport(){
+ selectedReport={title:home.title,when:book.log[home.key]?Math.max(...Object.values(book.log[home.key].done).map(x=>x.when),0)||civil():civil(home.d),moves:home.ids.map(m=>({...m,rows:[]})),quick:true}
+ show(6)
+}
+function values(a){
+ const list=a.quick?a.moves:workouts(a)
+ return [['训练时长',minutes(a)],['完成动作',a.quick?list.length:list.filter(m=>m.rows.every(x=>x.ok)).length],['完成组数',a.quick?'—':sum(list,m=>completed(m).length)],['容量 kg',a.quick?'—':volumeAll(list)]]
+}
+const metrics=arr=>'<div class="metrics">'+arr.map(([name,v])=>'<div><strong>'+v+'</strong><small>'+name+'</small></div>').join('')+'</div>'
+function reportUI(){
+ const a=selectedReport,list=a.quick?a.moves:workouts(a)
+ $('summary').innerHTML='<section><small>'+stamp(a.when)+' · 训练报告</small><h1>'+esc(a.title)+'</h1>'+metrics(values(a))+'<p>'+esc(partsOf(list).join(' · '))+'</p>'+(a.totalDays?(a.round?'第 '+a.round+' 轮':'本周')+' · '+a.finished+' / '+a.totalDays+' 天':'')+(a.pr?.length?'<p>新纪录 · '+esc(a.pr.join('、'))+'</p>':'')+'</section>'+
+ (a.quick?'<p>快捷打卡没有记录实际组数、重量和时长。</p>':'')+
+ list.map(m=>'<div class="panel"><b>'+esc(m.name)+'</b><p>'+esc(a.quick?'已打卡':completed(m).map(x=>(x.kg?x.kg+' kg × ':'')+x.reps).join(' / '))+'</p></div>').join('')+
+ mainBtn('生成分享海报','poster()')+button('返回训练','current();show(0)','soft block')
+}
+function poster(){
+ const a=selectedReport,c=document.createElement('canvas');c.width=1080;c.height=1440
+ const g=c.getContext('2d')
+ function label(str,x,y,size,color='#fff'){g.fillStyle=color;g.font='bold '+size+'px Inter, sans-serif';g.fillText(str,x,y,930)}
+ g.fillStyle='#14271f';g.fillRect(0,0,1080,1440)
+ label('随身练   /   POCKET GYM',76,130,44,'#befa63');label(stamp(a.when),76,310,46)
+ label(a.title,76,450,96)
+ values(a).forEach(([n,v],i)=>{let x=76+i%2*475,y=680+Math.floor(i/2)*240;label(n,x,y,40);g.save();g.translate(x,y+105);g.scale(Math.min(1,420/(String(v).length*59)),1);label(String(v),0,0,90,'#befa63');g.restore()})
+ label(partsOf(a.quick?a.moves:workouts(a)).join(' · '),76,1190,48)
+ label(a.pr?.length?'PR  '+a.pr.join(' / '):'训练记录   /   '+stamp(a.when),76,1330,38,'#befa63')
+ const url=c.toDataURL()
+ modal('分享海报','<img style="width:100%" src="'+url+'"><a class="block" download="PocketGym.png" href="'+url+'">下载 PNG · 也可长按图片保存</a>')
+}
+
+function analytics(){
+ const now=civil(),start=scope==='week'?now-today:civil(new Date(date.getFullYear(),date.getMonth(),1))
+ const range=reports.filter(a=>a.when>=start&&a.when<=now),list=range.flatMap(workouts)
+ const rows=historyRows().filter(x=>x.when>=start&&x.when<=now)
+ 
+ const extra=rows.filter(x=>!range.some(a=>a.key===x.session&&a.when===x.when))
+ const freq={},names=[...new Set(reports.flatMap(workouts).map(x=>x.name))]
+ for(const a of range)for(const part of partsOf(workouts(a)))freq[part]=(freq[part]||0)+1
+ for(const key of new Set(extra.map(x=>x.session)))for(const part of new Set(extra.filter(x=>x.session===key).map(x=>groupOf(x.name))))freq[part]=(freq[part]||0)+1
+ const days=Array.from({length:now-start+1},(_,i)=>start+i)
+ const bars=days.map(n=>range.filter(a=>a.when===n).length+new Set(extra.filter(x=>x.when===n).map(x=>x.session)).size)
+ if(!names.includes(metric))metric=names[0]
+ const points=reports.filter(a=>a.moves.some(m=>m.name===metric&&completed(m).length)).map(a=>Math.max(...a.moves.filter(m=>m.name===metric).map(best))).slice(-12)
+ const dots=points.map((v,i)=>[10+270*i/Math.max(1,points.length-1),90-76*v/Math.max(1,...points)])
+ $('analysisPage').innerHTML=line('<h1>训练统计</h1>',button('打卡日历 ›','stats()'))+
+ '<div class="fields">'+['本周','本月'].map((x,i)=>button(x,"scope='"+(i?'month':'week')+"';analytics()",scope===(i?'month':'week')?'on':'soft')).join('')+'</div>'+
+ '<div class="panel">'+metrics([['训练次数',sum(bars,x=>x)],['累计时长',padTime(sum(range,a=>a.ms))],['完成组数',sum(list,m=>completed(m).length)],['容量 kg',volumeAll(list)]])+
+ '<div class="bars">'+bars.map((n,i)=>'<i title="'+stamp(days[i])+' · '+n+' 次" style="height:'+Math.max(4,n*100/Math.max(1,...bars))+'%"></i>').join('')+'</div>'+line('<small>'+stamp(start)+'</small>','<small>今天</small>')+
+ '<small>时长、组数、容量仅统计逐组训练。容量按 kg × 数字次数计算，时长和文字次数不计。</small></div>'+
+ '<div class="panel"><h2>肌群频率</h2>'+line(bodyMap(freq)+bodyMap(freq,true),'<div>'+ (Object.entries(freq).sort((a,b)=>b[1]-a[1]).map(([x,y])=>'<p>'+esc(x)+'　'+y+' 次</p>').join('')||'暂无训练')+'</div>')+'<small>正面 / 背面　·　浅绿 1–2 次，深绿 3 次以上</small></div>'+
+ '<div class="panel"><h2>单项重量 · 历史 PR</h2>'+(names.length?'<select onchange="metric=this.value;analytics()">'+names.map(n=>'<option '+(n===metric?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><strong>'+record(metric)+' kg</strong>　最近 '+points.length+' 次训练<svg viewBox="0 0 290 103" width="100%"><polyline fill="none" stroke="#34784b" stroke-width="3" points="'+dots.join(' ')+'"/>'+dots.map(([x,y],i)=>'<circle r="4" cx="'+x+'" cy="'+y+'" fill="#14271f"/><text x="'+x+'" y="'+(y-6)+'" font-size="10" text-anchor="middle">'+points[i]+'</text>').join('')+'</svg>':'完成逐组训练后显示重量曲线。')+'</div>'+
+ '<h2>历史训练</h2>'+range.slice().reverse().map(a=>button(stamp(a.when)+' · '+esc(a.title)+'　'+minutes(a),'openReport('+reports.indexOf(a)+')','soft block')).join('')+button('查看打卡与循环记录','stats()','soft block')
+}
+function profileUI(){
+ $('profile').innerHTML='<h1>我的</h1><div class="panel"><label>昵称<input maxlength="24" onchange="preferences.name=this.value;putPrefs()" value="'+esc(preferences.name||'')+'"></label><label>训练目标<input maxlength="32" onchange="preferences.goal=this.value;putPrefs()" value="'+esc(preferences.goal||'')+'"></label>'+
+ line('自动组间休息','<input type="checkbox" style="width:44px" '+(preferences.rest!==false?'checked':'')+' onchange="preferences.rest=this.checked;putPrefs()">')+
+ '<small>全部逐组训练 · '+reports.length+' 次　'+padTime(sum(reports,a=>a.ms))+'</small></div>'+
+ button('管理训练计划','show(0);manage()','soft block')+button('我的收藏 · '+favorites.length,'favOnly=true;show(1)','soft block')+button('独立计时器','show(2)','soft block')
+}
