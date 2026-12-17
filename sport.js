@@ -171,7 +171,7 @@ function heroUI(){
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- '<section>'+line('<div class="topic">'+cycleLabel+'<h1 class="todayTitle">'+esc(title)+'</h1>'+dayNote+(n?'<div class="facts">约 '+mins+' 分钟 · '+n+' 个动作 · '+sets+' 组</div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
+ '<section'+(n?' class="todayWorkout"':'')+'>'+line('<div class="topic">'+cycleLabel+'<h1 class="todayTitle">'+esc(title)+'</h1>'+dayNote+(n?'<div class="facts"><span>约 <b>'+mins+'</b> 分钟</span><span><b>'+n+'</b> 个动作</span><span><b>'+sets+'</b> 组</span></div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
  cta+'</section>'+
  '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
  (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
