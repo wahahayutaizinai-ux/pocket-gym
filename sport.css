@@ -262,3 +262,7 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 @media(prefers-reduced-motion:no-preference){.changing-theme body,.changing-theme body *{transition:background-color .2s,color .2s,border-color .2s,fill .2s,stroke .2s,box-shadow .2s}}
 @media(prefers-reduced-motion:reduce){.changing-theme *{transition:none!important}}
 
+
+#hero section .topic h1.todayTitle{font-size:clamp(27px,7.2vw,30px);line-height:1.22;margin:6px 0;text-wrap:balance}
+#hero section .topic h1.todayTitle:first-child{margin-top:0}
+#hero section .topic .todayTitle+.facts{margin-top:10px;text-wrap:balance}

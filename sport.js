@@ -152,14 +152,15 @@ function historyPreview(n,i,p,r){
  document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
 }
 function heroUI(){
- const {p,r,d,ids,keys,done,title,target,totalDays,finished,waiting,key}=home
+ const {p,r,ids,keys,done,title,totalDays,finished,waiting,key}=home
  const n=ids.length,count=keys.filter(done).length,percent=n?Math.round(100*count/n):0
  const sets=sum(ids,m=>m.sets),mins=Math.ceil(sum(ids,m=>{
   const match=m.reps.match(/(\d+)\s*(分钟|秒)/)
   return m.sets*(match?+match[1]*(match[2]==='分钟'?60:1):45)+(m.sets-1)*m.rest
  })/60)
  const parts=focusParts(title,ids),counts=Object.fromEntries(parts.map(x=>[x,1]))
- const dateLabel=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · '+(r?'第 '+r.round+' 轮':'周'+labels[day])
+ const cycleLabel=r?'<small>第 '+r.round+' 轮 · Day '+(r.pos+1)+' / '+p.days.length+'</small>':''
+ const dayNote=waiting?'<span>'+stamp(r.due)+' 开始</span>':n?'':'<span>今天好好休息</span>'
  const last=reports.findLast(a=>a.key===key&&a.complete)
  const cta=waiting?mainBtn('提前训练','act(3)'):!n?r?mainBtn('结束休息日','act(5)'):mainBtn('浏览动作库','show(1)'):count===n?mainBtn('查看训练报告',last?'openReport('+reports.indexOf(last)+')':'quickReport()'):mainBtn(count?'继续训练':'开始训练','beginWorkout()')
  const weekly=r?0:p.days.filter((x,i)=>x.items.length&&x.items.every((m,j)=>{
@@ -170,7 +171,7 @@ function heroUI(){
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- '<section>'+line('<div class="topic"><small>'+dateLabel+'</small><h1>'+esc(title)+'</h1><span>'+(r?'Day '+(r.pos+1)+' / '+p.days.length+' · ':'')+esc(waiting?stamp(r.due)+' 开始':(parts.length===1&&parts[0]===title.trim()?parts[0]:target||parts.join(' · '))||'今天好好休息')+'</span>'+(n?'<div class="facts">约 '+mins+' 分钟 · '+n+' 个动作 · '+sets+' 组</div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
+ '<section>'+line('<div class="topic">'+cycleLabel+'<h1 class="todayTitle">'+esc(title)+'</h1>'+dayNote+(n?'<div class="facts">约 '+mins+' 分钟 · '+n+' 个动作 · '+sets+' 组</div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
  cta+'</section>'+
  '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
  (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
