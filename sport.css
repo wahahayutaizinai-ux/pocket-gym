@@ -267,25 +267,29 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 #hero section .topic h1.todayTitle:first-child{margin-top:0}
 #hero section .topic .todayTitle+.facts{margin-top:10px;text-wrap:balance}
 
-#hero section.todayWorkout{padding:14px 16px 16px}
-#hero .todayWorkout .physique{width:clamp(44px,10vw,50px)}
-#hero .todayWorkout .line{gap:clamp(6px,2vw,14px)}
-#hero .todayWorkout .big{margin-top:12px}
-#hero .todayWorkout .topic .facts{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;margin-top:8px}
-#hero .todayWorkout .facts span{font-size:12px;white-space:nowrap;line-height:1.25}
-#hero .todayWorkout .facts b{color:var(--on-hero);font-size:15px}
-#hero .todayWorkout .facts span+span{border-left:1px solid var(--hero-track);padding-left:6px;margin-left:6px}
+#hero section.planHero{padding:14px 16px 16px}
+#hero .planHero .physique{width:clamp(44px,10vw,50px)}
+#hero .planHero .line{gap:clamp(6px,2vw,14px)}
+#hero .planHero .big{margin-top:12px}
+#hero .planHero .topic .facts{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;margin-top:8px}
+#hero .planHero .facts span{font-size:12px;white-space:nowrap;line-height:1.25}
+#hero .planHero .facts b{color:var(--on-hero);font-size:15px}
+#hero .planHero .facts span+span{border-left:1px solid var(--hero-track);padding-left:6px;margin-left:6px}
 @media(min-width:450px){
- #hero section.todayWorkout{padding:14px 20px 18px}
- #hero .todayWorkout .topic h1.todayTitle{font-size:32px}
- #hero .todayWorkout .facts span{font-size:14px}
- #hero .todayWorkout .facts b{font-size:19px}
- #hero .todayWorkout .facts span+span{padding-left:12px;margin-left:12px}
- #hero .todayWorkout .topic .facts{margin-top:12px}
- #hero .todayWorkout .line{gap:16px}
+ #hero section.planHero{padding:14px 20px 18px}
+ #hero .planHero .topic h1.todayTitle{font-size:32px}
+ #hero .planHero .facts span{font-size:14px}
+ #hero .planHero .facts b{font-size:19px}
+ #hero .planHero .facts span+span{padding-left:12px;margin-left:12px}
+ #hero .planHero .topic .facts{margin-top:12px}
+ #hero .planHero .line{gap:16px}
 }
 @media(min-width:510px){
- #hero .todayWorkout #ring{width:82px;height:82px;margin-left:clamp(4px,calc(15vw - 72px),22px)}
- #hero .todayWorkout #ring b{width:70px;height:70px;font-size:20px}
- #hero .todayWorkout .facts span+span{padding-left:16px;margin-left:16px}
+ #hero .planHero #ring{width:82px;height:82px;margin-left:clamp(4px,calc(15vw - 72px),22px)}
+ #hero .planHero #ring b{width:70px;height:70px;font-size:20px}
+ #hero .planHero .facts span+span{padding-left:16px;margin-left:16px}
 }
+
+#hero .planHero .topic small{display:block;line-height:1.45;text-wrap:balance}
+#hero .planHero .topic .facts span{display:inline-block}
+@media(max-width:400px){#hero .planHero .topic h1.todayTitle{font-size:clamp(24px,7vw,27px)}}

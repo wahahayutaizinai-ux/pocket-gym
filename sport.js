@@ -11,13 +11,27 @@ function projected(p,r,n,i){
  const index=r.pos+offset,len=p.days.length,pos=index%len
  return {item:p.days[index<len?slot(r,pos):pos],pos,round:r.round+Math.floor(index/len)}
 }
+function planHero(title,ids,label,note,cta,percent=null){
+ const n=ids.length
+ const sets=sum(ids,m=>m.sets),mins=Math.ceil(sum(ids,m=>{
+  const match=m.reps.match(/(\d+)\s*(分钟|秒)/)
+  return m.sets*(match?+match[1]*(match[2]==='分钟'?60:1):45)+(m.sets-1)*m.rest
+ })/60)
+ const parts=focusParts(title,ids)
+ const facts=n?'<div class="facts"><span>约 <b>'+mins+'</b> 分钟</span><span><b>'+n+'</b> 个动作</span><span><b>'+sets+'</b> 组</span></div>':''
+ const body=n?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):''
+ const ring=n&&percent!==null?'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':''
+ const text='<div class="topic">'+label+'<h1 class="todayTitle">'+esc(title)+'</h1>'+note+facts+'</div>'
+ return '<section class="planHero">'+line(text,body+ring)+cta+'</section>'
+}
 function previewDate(n,i,p,r){
  const {item,pos,round}=projected(p,r,n,i)
- const ids=item?.items||[],parts=focusParts(item?.title||'',ids)
+ const ids=item?.items||[]
  const label=stamp(n)+(item&&r?' · 第 '+round+' 轮 · Day '+(pos+1)+' / '+p.days.length:' · 周'+labels[i])
  const note=p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
  const title=item?.title||'顺延休息'
- $('hero').innerHTML='<section>'+line('<div class="topic"><small>'+label+'</small><h1>'+esc(title)+'</h1><span>'+esc(ids.length?(parts.join(' · ')===title?'训练预览':parts.join(' · ')):item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span><div class="facts">'+(ids.length?ids.length+' 个动作 · '+sum(ids,m=>m.sets)+' 组':'')+'</div></div>',ids.length?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):'')+mainBtn('返回今天','current();show(0)')+'</section><p class="muted">'+note+'</p>'
+ const detail=ids.length?'':'<span>'+esc(item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span>'
+ $('hero').innerHTML=planHero(title,ids,'<small>'+label+'</small>',detail,mainBtn('返回今天','current();show(0)'))+'<p class="muted">'+note+'</p>'
  $('list').innerHTML=ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest],null)).join(''):''
  $('later').innerHTML=''
  document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
@@ -128,7 +142,7 @@ function historyPreview(n,i,p,r){
  const base=r?null:weekPlan(p).days[i]
  const title=has?(titles.length===1?titles[0]:'当日训练'):base?.title||'暂无训练记录'
  const note=has?'实际记录 · '+rows.length+' 项打卡'+(sessions.length?' · '+sessions.length+' 份报告':''):base?.items.length?'当天未打卡':'当天没有打卡记录'
- $('hero').innerHTML='<section><div class="topic"><small>'+stamp(n)+' · 周'+labels[i]+' · 历史回看</small><h1>'+esc(title)+'</h1><span>'+note+'</span></div>'+mainBtn('返回今天','current();show(0)')+'</section>'
+ $('hero').innerHTML=planHero(title,[],'<small>'+stamp(n)+' · 周'+labels[i]+' · 历史回看</small>','<span>'+note+'</span>',mainBtn('返回今天','current();show(0)'))
  const titlesByKey=new Map()
  for(const a of rows){
   if(!titlesByKey.has(a.session))titlesByKey.set(a.session,[])
@@ -154,11 +168,6 @@ function historyPreview(n,i,p,r){
 function heroUI(){
  const {p,r,ids,keys,done,title,totalDays,finished,waiting,key}=home
  const n=ids.length,count=keys.filter(done).length,percent=n?Math.round(100*count/n):0
- const sets=sum(ids,m=>m.sets),mins=Math.ceil(sum(ids,m=>{
-  const match=m.reps.match(/(\d+)\s*(分钟|秒)/)
-  return m.sets*(match?+match[1]*(match[2]==='分钟'?60:1):45)+(m.sets-1)*m.rest
- })/60)
- const parts=focusParts(title,ids),counts=Object.fromEntries(parts.map(x=>[x,1]))
  const cycleLabel=r?'<small>第 '+r.round+' 轮 · Day '+(r.pos+1)+' / '+p.days.length+'</small>':''
  const dayNote=waiting?'<span>'+stamp(r.due)+' 开始</span>':n?'':'<span>今天好好休息</span>'
  const last=reports.findLast(a=>a.key===key&&a.complete)
@@ -171,8 +180,7 @@ function heroUI(){
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- '<section'+(n?' class="todayWorkout"':'')+'>'+line('<div class="topic">'+cycleLabel+'<h1 class="todayTitle">'+esc(title)+'</h1>'+dayNote+(n?'<div class="facts"><span>约 <b>'+mins+'</b> 分钟</span><span><b>'+n+'</b> 个动作</span><span><b>'+sets+'</b> 组</span></div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
- cta+'</section>'+
+ planHero(title,ids,cycleLabel,dayNote,cta,percent)+
  '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
  (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
  (latest&&latest!==last?button('今日训练报告','openReport('+reports.indexOf(latest)+')'):'')+'</div>'
