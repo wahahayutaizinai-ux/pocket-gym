@@ -66,8 +66,18 @@ const icon=i=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" strok
 'M5 12h.1M12 12h.1M19 12h.1',
 'M6 4h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M8 2v4m8-4v4M4 10h16M9 15l2 2 4-4'
 ][i]+'"/></svg>'
+function tabIcon(i){
+ const rect=(x,y,w,h,r=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/>'
+ const glyphs=[
+  rect(2,10.25,20,3.5,0)+rect(0,7.3,3.7,9.4,1.6)+rect(3,6,4.4,12,1.8)+rect(16.6,6,4.4,12,1.8)+rect(20.3,7.3,3.7,9.4,1.6),
+  rect(2,3,9.2,8.25)+rect(12.8,3,9.2,8.25)+rect(2,12.75,9.2,8.25)+rect(12.8,12.75,9.2,8.25),
+  rect(.5,10,6,11)+rect(9,3,6,18)+rect(17.5,8.5,6,12.5),
+  '<circle cx="12" cy="6.8" r="4.9"/><path d="M3.2 22C2 22 1.2 21.3 1.6 19.9C2.7 15.1 7 12.6 12 12.6S21.3 15.1 22.4 19.9Q22.9 22 20.8 22Z"/>'
+ ]
+ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+glyphs[i]+'</svg>'
+}
 function bootSport(){
- document.querySelectorAll('nav button').forEach((b,i)=>b.innerHTML=icon(i)+b.textContent)
+ document.querySelectorAll('nav button').forEach((b,i)=>b.innerHTML=tabIcon(i)+b.textContent)
  $('quick').innerHTML=icon(4)
  $('fav').innerHTML=icon(5)+'收藏'
  $('tools').lastElementChild.innerHTML=icon(6)

@@ -199,8 +199,8 @@ body article.tile{margin:12px 0}
 #profile>.block{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-size:15px;margin:12px 0;border-radius:var(--rad)}
 #profile>.block svg{color:var(--accent)}
 nav{display:grid;justify-content:stretch;gap:0;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:none}
-nav button,nav button.on{justify-content:center;width:100%;gap:3px;align-content:center;font-weight:600}
-nav button svg,nav button.on svg{width:48px;height:28px;padding:3px 13px;margin:0;box-shadow:none;border-radius:16px}
+nav button,nav button.on{justify-content:center;width:100%;gap:4px;align-content:center;font-weight:700}
+nav button svg,nav button.on svg{width:48px;height:26px;padding:0 11px;margin:0;box-shadow:none;border-radius:16px}
 #box{color:var(--ink);border-radius:20px}
 #box h2{font-size:18px}
 @media(max-width:380px){#hero section{padding:16px}.tileInfo{gap:8px}#hero section .facts{font-size:12px}}
