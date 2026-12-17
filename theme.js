@@ -48,7 +48,7 @@ const appearance=(()=>{
    'success-soft':mix(surface,success,.1),warning:dark?'#ffca72':'#894a0b',
    error:dark?'#ff9e96':'#ac3028',white,'image-bg':'#efefef','color-scheme':dark?'dark':'light'}
  }
- let saved={id:0,mode:0},draft=null,timeout
+ let saved={id:0,mode:1},timeout
  try{
   const p=JSON.parse(localStorage.getItem(key))
   if(Number.isInteger(p?.id)&&palettes[p.id]&&Number.isInteger(p.mode)&&modes[p.mode])saved=p
@@ -62,49 +62,38 @@ const appearance=(()=>{
   }
   for(const [k,v] of Object.entries(t))root.style.setProperty('--'+k,v)
   root.style.colorScheme=t['color-scheme']
+  root.dataset.appearance=t['color-scheme']
   document.querySelector('meta[name=theme-color]').content=t.background
   if(by('appearanceName'))by('appearanceName').textContent=palettes[p.id].name
  }
+ if(!saved.mode)saved={id:saved.id,mode:saved.id===1?2:1}
  paint(saved,false)
  function entry(){
-  return '<h2>个性化设置</h2><button class="soft block" id="appearanceEntry" onclick="appearance.open()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>主题外观<small id="appearanceName">'+palettes[(draft||saved).id].name+'</small></button>'
+  return '<h2>个性化设置</h2><button class="soft block" id="appearanceEntry" onclick="appearance.open()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>主题外观<small id="appearanceName">'+palettes[saved.id].name+'</small></button>'
  }
+ const names=['青柠','机能','深海','日落','薄荷','梦紫','蜜桃','黑白']
  function update(){
-  paint(draft)
-  by('looks').querySelectorAll('button').forEach((b,i)=>{
-   b.setAttribute('aria-pressed',i===draft.id)
-  })
-  by('lookModes').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===draft.mode))
-  by('lookStatus').textContent=''
+  paint(saved)
+  by('looks').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===saved.id))
+  by('lookModes').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i+1===saved.mode))
+  by('lookStatus').textContent='已选择 · '+names[saved.id]
  }
  function open(){
-  document.querySelector('.previewReturn')?.remove()
-  draft??={...saved}
   const d=by('appearanceDialog')
-  d.innerHTML='<header><button onclick="appearance.cancel()">取消预览</button><h2 tabindex="-1" autofocus id="lookTitle">主题外观</h2><button onclick="appearance.save()">应用主题</button></header>'+
-   '<div id="lookModes" role="group" aria-label="显示模式">'+modes.map((m,i)=>'<button onclick="appearance.mode('+i+')">'+m+'</button>').join('')+'</div>'+
-   '<div id="looks" role="group" aria-label="配色">'+palettes.map(({name,colors},i)=>'<button onclick="appearance.pick('+i+')">'+
-   '<span class="lookDot" aria-hidden="true" style="--left:'+colors[0]+';--right:'+colors[1]+'"></span>'+name+'</button>').join('')+'</div>'+
-   '<small role="status" id="lookStatus"></small><div class="lookActions"><button onclick="appearance.preview()">预览首页</button><button onclick="appearance.reset()">恢复默认</button></div>'
-  d.oncancel=e=>{e.preventDefault();cancel()}
+  d.innerHTML='<header><button aria-label="返回" onclick="appearance.close()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></button><h2 tabindex="-1" autofocus id="lookTitle">主题外观</h2><button onclick="appearance.reset()">重置</button></header>'+
+   '<h3>外观模式</h3><div id="lookModes" role="group" aria-label="外观模式">'+modes.slice(1).map((m,i)=>'<button onclick="appearance.mode('+(i+1)+')">'+m+'</button>').join('')+'</div>'+
+   '<h3>主题颜色</h3><div id="looks" role="group" aria-label="主题颜色">'+palettes.map(({name,colors},i)=>'<button title="'+name+'" onclick="appearance.pick('+i+')">'+
+   '<span class="lookDot" aria-hidden="true" style="--left:'+(i===7?'#fff':colors[0])+';--right:'+colors[1]+'"></span>'+names[i]+'</button>').join('')+'</div>'+
+   '<div class="sampleTitle">主题预览</div><div class="sampleHero"><small>今日训练 · DAY 05</small><strong>肩部 &amp; 核心</strong><div>4个动作 · 12组</div><span>开始训练</span></div>'+
+   '<div id="lookStatus" role="status"></div>'
   update();d.showModal();d.scrollTop=0
  }
- function cancel(){draft=null;paint(saved);by('appearanceDialog').close()}
- function save(){
-  try{localStorage.setItem(key,JSON.stringify(draft))}
+ function change(next){
+  try{localStorage.setItem(key,JSON.stringify(next))}
   catch{by('lookStatus').textContent='保存失败，请检查浏览器存储权限';return}
-  saved=draft;draft=null;by('appearanceDialog').close()
+  saved=next;update()
  }
- system.addEventListener('change',()=>draft?update():paint(saved))
- function preview(){
-  const d=by('appearanceDialog'),scroll=d.scrollTop
-  d.close();show(0)
-  const back=document.createElement('button')
-  back.className='previewReturn'
-  back.textContent='返回主题设置'
-  back.onclick=()=>{back.remove();show(4);open();d.scrollTop=scroll}
-  document.body.append(back);back.focus({preventScroll:true})
- }
- return {entry,open,cancel,save,preview,mode(mode){draft.mode=mode;update()},pick(id){draft.id=id;update()},
-  reset(){draft={id:0,mode:0};update()}}
+ system.addEventListener('change',()=>{if(saved.mode===3)paint(saved)})
+ return {entry,open,close(){by('appearanceDialog').close()},mode(mode){change({...saved,mode})},
+  pick(id){change({...saved,id})},reset(){change({id:0,mode:1})}}
 })()
