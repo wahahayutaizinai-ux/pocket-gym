@@ -228,41 +228,29 @@ a{color:var(--accent)}
 input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 #profile #appearanceEntry small{margin-left:auto}
 #profile #appearanceEntry:after{margin-left:0}
-#appearanceDialog{padding:0 16px;max-height:90dvh;color:var(--text-primary);background:var(--background)}
-#appearanceDialog header{background:var(--background);padding:8px 0}
-#appearanceDialog h2{margin:0}
-#appearanceDialog header button{color:var(--accent);font-size:14px;padding:0 4px}
-#lookModes,#looks,.swatches{display:grid}
-#lookModes{grid-template-columns:repeat(4,1fr);padding:4px;background:var(--wash);border-radius:15px}
-#lookModes button{padding:0;font-size:13px}
-#lookModes [aria-pressed=true]{background:var(--hero);color:var(--hero-accent)}
-#looks{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 4px}
-#looks button{display:grid;gap:8px;text-align:left;padding:10px;background:var(--surface);border-radius:16px;box-shadow:inset 0 0 0 1px var(--border)}
-#looks [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
-.lookName{display:flex;align-items:center;justify-content:space-between;font-size:14px;min-height:20px}
-#looks [aria-pressed=true] .lookName:after{content:'✓';font:700 13px/20px system-ui;width:20px;border-radius:50%;text-align:center;background:var(--primary);color:var(--on-primary)}
-.swatches{grid-template-columns:repeat(6,1fr);border-radius:6px;overflow:hidden;outline:1px solid var(--border)}
-.swatches i{height:10px}
-.mini{display:grid;gap:4px;padding:8px;border-radius:10px;background:var(--mini-background)}
-.mini i{display:flex;align-items:center;justify-content:space-between}
-.mini i:first-child:before,.mini i:last-child:before,.mini i:nth-child(2):before{content:'';height:4px;width:36%;border-radius:4px;background:var(--mini-text-primary)}
-.mini i:first-child:after,.mini i:last-child:after{content:'';width:15%;height:8px;border-radius:6px;background:var(--mini-primary)}
-.mini i:nth-child(2){background:var(--mini-hero);height:36px;padding:0 8px;border-radius:7px}
-.mini i:nth-child(2):before{background:var(--mini-hero-accent);box-shadow:0 8px var(--white);transform:translateY(-4px)}
-.mini i:nth-child(2):after{content:'';width:14px;height:14px;border:3px solid var(--mini-hero-accent);border-left-color:var(--mini-text-secondary);border-radius:50%}
-.mini i:last-child{background:var(--mini-surface);border-radius:5px;padding:5px 8px}
-.lookActions{position:sticky;bottom:0;background:var(--background);padding:8px 0 max(12px,env(safe-area-inset-bottom));text-align:center}
-.lookActions small{display:block;margin-bottom:6px}
-.lookActions .fields{margin:0}
-.lookActions button{height:48px}
-@media(max-height:790px){.mini{padding:5px}.mini i:nth-child(2){height:28px}#looks{gap:8px;margin-top:8px}#looks button{gap:5px;padding:8px}}
+#appearanceDialog{width:min(94%,440px);padding:0 16px 8px;max-height:92dvh;color:var(--text-primary);background:var(--surface)}
+#appearanceDialog header{background:var(--surface);padding:8px 0;display:grid;grid-template-columns:1fr auto 1fr}
+#appearanceDialog h2{margin:0;font-size:17px}
+#appearanceDialog button{font-size:14px;padding:0;font-weight:500}
+#appearanceDialog header button:first-child{justify-self:start;color:var(--text-secondary)}
+#appearanceDialog header button:last-child{justify-self:end;color:var(--accent);font-weight:700}
+#lookModes,#looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#lookModes{background:var(--wash);border-radius:12px;padding:3px}
+#appearanceDialog #lookModes button{font-size:13px;border-radius:10px}
+#lookModes [aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px var(--shadow);font-weight:600}
+#looks{row-gap:22px;padding:26px 0 22px}
+#appearanceDialog #looks button{display:grid;justify-items:center;gap:10px;font-size:13px;line-height:18px}
+.lookDot{width:clamp(44px,13vw,54px);aspect-ratio:1;border-radius:50%;background:linear-gradient(90deg,var(--left) 50%,var(--right) 50%);box-shadow:inset 0 0 0 1px var(--hairline);position:relative}
+#looks [aria-pressed=true] .lookDot{outline:2px solid var(--text-primary);outline-offset:3px}
+#looks [aria-pressed=true] .lookDot:after{content:"";position:absolute;right:13%;top:36%;width:10%;height:19%;border:solid var(--white);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#appearanceDialog #looks [aria-pressed=true]{font-weight:700}
+#lookStatus:not(:empty){display:block;color:var(--error);padding-bottom:8px}
+.lookActions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);padding-top:4px}
+.lookActions button:first-child{color:var(--accent)}
+.lookActions button:last-child{color:var(--text-secondary)}
 @media(prefers-reduced-motion:no-preference){.changing-theme body,.changing-theme body *{transition:background-color .2s,color .2s,border-color .2s,fill .2s,stroke .2s,box-shadow .2s}}
 @media(prefers-reduced-motion:reduce){.changing-theme *{transition:none!important}}
 
 .previewReturn{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:7;background:var(--hero);color:var(--hero-accent);border:1px solid var(--hero-accent);border-radius:24px;padding:0 18px;white-space:nowrap}
 #appearanceDialog #lookTitle{outline:none}
 #appearanceDialog button:focus-visible{outline-color:var(--accent)}
-#appearanceDialog #looks button{scroll-margin-block:64px 100px}
-@media(min-height:790px) and (max-height:935px){#looks{gap:8px;margin-top:8px}#looks button{gap:5px;padding:8px}.mini{padding:5px}.mini i:nth-child(2){height:28px}}
-
-@media(max-height:935px){#appearanceDialog{max-height:95dvh}#looks button{gap:4px}.mini{gap:3px}}

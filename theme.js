@@ -72,24 +72,20 @@ const appearance=(()=>{
  function update(){
   paint(draft)
   by('looks').querySelectorAll('button').forEach((b,i)=>{
-   const t=tokens(i,draft.mode)
    b.setAttribute('aria-pressed',i===draft.id)
-   for(const k of ['primary','background','hero','surface','text-primary','hero-accent','text-secondary'])
-    b.style.setProperty('--mini-'+k,k==='text-secondary'&&draft.mode===0?palettes[i].colors[5]:t[k])
   })
   by('lookModes').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===draft.mode))
-  by('lookStatus').textContent=palettes[draft.id].name+' · '+modes[draft.mode]
+  by('lookStatus').textContent=''
  }
  function open(){
   document.querySelector('.previewReturn')?.remove()
   draft??={...saved}
   const d=by('appearanceDialog')
-  d.innerHTML='<header><h2 tabindex="-1" autofocus id="lookTitle">主题外观</h2><button onclick="appearance.preview()">预览首页</button><button type="button" onclick="appearance.reset()">恢复默认</button></header>'+
-   '<div id="lookModes">'+modes.map((m,i)=>'<button onclick="appearance.mode('+i+')">'+m+'</button>').join('')+'</div>'+
-   '<div id="looks">'+palettes.map(({name},i)=>'<button aria-label="'+name+'" onclick="appearance.pick('+i+')">'+
-   '<span class="mini" aria-hidden="true"><i></i><i></i><i></i></span><span class="lookName">'+name+'</span><span class="swatches" aria-hidden="true">'+
-   ['primary','hero','background','surface','text-primary','text-secondary'].map(k=>'<i style="background:var(--mini-'+k+')"></i>').join('')+'</span></button>').join('')+'</div>'+
-   '<div class="lookActions"><small role="status" id="lookStatus"></small><div class="fields"><button class="soft" onclick="appearance.cancel()">取消预览</button><button class="primary" onclick="appearance.save()">应用主题</button></div></div>'
+  d.innerHTML='<header><button onclick="appearance.cancel()">取消预览</button><h2 tabindex="-1" autofocus id="lookTitle">主题外观</h2><button onclick="appearance.save()">应用主题</button></header>'+
+   '<div id="lookModes" role="group" aria-label="显示模式">'+modes.map((m,i)=>'<button onclick="appearance.mode('+i+')">'+m+'</button>').join('')+'</div>'+
+   '<div id="looks" role="group" aria-label="配色">'+palettes.map(({name,colors},i)=>'<button onclick="appearance.pick('+i+')">'+
+   '<span class="lookDot" aria-hidden="true" style="--left:'+colors[0]+';--right:'+colors[1]+'"></span>'+name+'</button>').join('')+'</div>'+
+   '<small role="status" id="lookStatus"></small><div class="lookActions"><button onclick="appearance.preview()">预览首页</button><button onclick="appearance.reset()">恢复默认</button></div>'
   d.oncancel=e=>{e.preventDefault();cancel()}
   update();d.showModal();d.scrollTop=0
  }
