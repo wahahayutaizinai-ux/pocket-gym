@@ -18,7 +18,7 @@ function previewDate(n,i,p,r){
  const note=p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
  const title=item?.title||'顺延休息'
  $('hero').innerHTML='<section>'+line('<div class="topic"><small>'+label+'</small><h1>'+esc(title)+'</h1><span>'+esc(ids.length?(parts.join(' · ')===title?'训练预览':parts.join(' · ')):item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span><div class="facts">'+(ids.length?ids.length+' 个动作 · '+sum(ids,m=>m.sets)+' 组':'')+'</div></div>',ids.length?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):'')+mainBtn('返回今天','current();show(0)')+'</section><p class="muted">'+note+'</p>'
- $('list').innerHTML=ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join(''):''
+ $('list').innerHTML=ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest],null)).join(''):''
  $('later').innerHTML=''
  document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
 }
@@ -135,7 +135,7 @@ function historyPreview(n,i,p,r){
    return card([x.name,m?.part||lib?.[1]||'训练',x.dose||'已打卡',m?.tip||lib?.[3]||''], '<span aria-label="已打卡" style="color:#278843;padding:10px">✓</span>')
   }).join('')
  }
- if(!has&&base?.items.length)content+='<h2>计划参考</h2><p class="muted">按当前周计划显示，不计入训练记录。</p>'+base.items.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join('')
+ if(!has&&base?.items.length)content+='<h2>计划参考</h2><p class="muted">按当前周计划显示，不计入训练记录。</p>'+base.items.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest],null)).join('')
  if(!has&&r)content+='<p class="muted">这一天没有保存训练记录。循环计划可能调整或顺延，无法确定当时的安排。</p>'
  $('list').innerHTML=content
  $('later').innerHTML=''
@@ -175,7 +175,7 @@ function star(b){
 function card([name,part,reps,tip,rest],action=''){
  const demo=media(name),src=demo.match(/src="([^"]+)"/)?.[1]
  const error=/蹲|腿举/.test(name)?'膝盖内扣、脚跟抬起':/推|卧撑/.test(name)?'耸肩、下放过快':/弯举|划船|下拉/.test(name)?'躯干摆动借力、回程失控':/卷腹|支撑/.test(name)?'屏息或用颈部代偿':'借惯性甩动、忽略还原过程'
- return '<article class="exercise tile"><header><button class="tileInfo" aria-expanded="false" onclick="expandMove(this)">'+(src?'<img loading="lazy" src="'+src+'" alt="">':'<span class="placeholder">'+icon(0)+'</span>')+'<span><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(gear(name))+'</small><small>'+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></span></button>'+ (action||'<button aria-label="收藏动作" data-name="'+esc(name)+'" aria-pressed="'+favorites.includes(name)+'" onclick="star(this)">'+icon(5)+'</button>')+'</header><div hidden class="teach"><template>'+demo+'</template><p>'+esc(tip||'按个人计划执行')+'</p><p>常见错误 · '+error+'</p>'+(rest?button('休息 '+rest+' 秒','restFor('+rest+')','rest'):'')+'</div></article>'
+ return '<article class="exercise tile"><header><button class="tileInfo" aria-expanded="false" onclick="expandMove(this)">'+(src?'<img loading="lazy" src="'+src+'" alt="">':'<span class="placeholder">'+icon(0)+'</span>')+'<span><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(gear(name))+'</small><small>'+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></span></button>'+ (action===null?'':action||'<button aria-label="收藏动作" data-name="'+esc(name)+'" aria-pressed="'+favorites.includes(name)+'" onclick="star(this)">'+icon(5)+'</button>')+'</header><div hidden class="teach"><template>'+demo+'</template><p>'+esc(tip||'按个人计划执行')+'</p><p>常见错误 · '+error+'</p>'+(rest?button('休息 '+rest+' 秒','restFor('+rest+')','rest'):'')+'</div></article>'
 }
 function expandMove(b){
  const el=b.closest('article').querySelector('.teach')
