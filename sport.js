@@ -95,11 +95,38 @@ function selectDate(n,i){
  const {p,r}=home
  if(n>civil()){previewDate(n,i,p,r);return}
  if(n===civil()){current();show(0);return}
- if(!r&&!shiftWeek){day=i;render();return}
+ historyPreview(n,i,p,r)
+}
+function historyPreview(n,i,p,r){
  const rows=historyRows().filter(x=>x.when===n)
- const delta=n-civil()
- let plan=r?delta===0?p.days[slot(r)]:p.flow==='date'&&n>=r.due?p.days[(r.pos+n-r.due)%p.days.length]:null:weekPlan(p).days[i]
- modal(stamp(n),reports.filter(a=>a.when===n).map(a=>button('训练报告 · '+esc(a.title),'box.close();openReport('+reports.indexOf(a)+')','block soft')).join('')+rows.map(a=>'<p>'+esc(a.title+' · '+a.name+' '+(a.dose||''))+'</p>').join('')+(plan?'<h2>计划 · '+esc(plan.title)+'</h2>'+plan.items.map(x=>'<p>'+esc(x.name+' · '+dose(x))+'</p>').join(''):!rows.length?'<p>暂无记录。循环按实际进度安排。</p>':'')+mainBtn('回到今天','box.close();current();show(0)'))
+ const sessions=reports.filter(x=>x.when===n)
+ const has=rows.length||sessions.length
+ const titles=Array.from(new Set([...sessions.map(x=>x.title),...rows.filter(x=>!sessions.some(a=>a.key===x.session)).map(x=>x.title)].filter(Boolean)))
+ const base=r?null:weekPlan(p).days[i]
+ const title=has?(titles.length===1?titles[0]:'当日训练'):base?.title||'暂无训练记录'
+ const note=has?'实际记录 · '+rows.length+' 项打卡'+(sessions.length?' · '+sessions.length+' 份报告':''):base?.items.length?'当天未打卡':'当天没有打卡记录'
+ $('hero').innerHTML='<section><div class="topic"><small>'+stamp(n)+' · 周'+labels[i]+' · 历史回看</small><h1>'+esc(title)+'</h1><span>'+note+'</span></div>'+mainBtn('返回今天','current();show(0)')+'</section>'
+ const titlesByKey=new Map()
+ for(const a of rows){
+  if(!titlesByKey.has(a.session))titlesByKey.set(a.session,[])
+  titlesByKey.get(a.session).push(a)
+ }
+ let content=sessions.map(a=>button('查看报告 · '+esc(a.title),'openReport('+reports.indexOf(a)+')','soft block')).join('')
+ for(const [k,list] of titlesByKey){
+  const a=list[0],report=sessions.find(x=>x.key===k)
+  const heading=report?.plan?report.plan+' · '+report.title:a.title||'当日打卡'
+  content+='<h2>'+esc(heading===title?'打卡明细':heading)+'</h2>'
+  content+=list.map(x=>{
+   const m=report?.moves.find(m=>m.name===x.name)||p.days.flatMap(d=>d.items).find(m=>m.name===x.name)
+   const lib=[...gym,...moves].find(y=>y[0]===x.name)
+   return card([x.name,m?.part||lib?.[1]||'训练',x.dose||'已打卡',m?.tip||lib?.[3]||''], '<span aria-label="已打卡" style="color:#278843;padding:10px">✓</span>')
+  }).join('')
+ }
+ if(!has&&base?.items.length)content+='<h2>计划参考</h2><p class="muted">按当前周计划显示，不计入训练记录。</p>'+base.items.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join('')
+ if(!has&&r)content+='<p class="muted">这一天没有保存训练记录。循环计划可能调整或顺延，无法确定当时的安排。</p>'
+ $('list').innerHTML=content
+ $('later').innerHTML=''
+ document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
 }
 function heroUI(){
  const {p,r,d,ids,keys,done,title,target,totalDays,finished,waiting,key}=home
