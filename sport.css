@@ -127,3 +127,81 @@ section .metrics small{color:#bfd1c4}section .metrics strong{color:var(--lime)}
 #hero section .topic h1{font-size:clamp(22px,6.1vw,27px);margin:9px 0}
 #hero #ring b{background:#14271f}
 @media(max-width:380px){#hero section{padding:14px}#hero #ring{width:62px;height:62px}#hero #ring b{width:53px;height:53px;font-size:16px}}
+
+/* Shared type, controls and optical alignment */
+:root{--secondary:#586b60;--wash:#e5ebe1;--line:#dce4d9;--accent:#287142;--title:clamp(24px,6.4vw,27px)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.45}
+button,input,select{font-family:inherit;font-variant-numeric:tabular-nums}
+button,select{line-height:1.3}
+button{font-weight:600}
+body>header b,.exercise header b{letter-spacing:0}
+body>header aside,.fields:has(>button.on){background:var(--wash)}
+body>header aside button:not(.on),nav button:not(.on),small,.muted,.panel.cycle p,.tileInfo small,footer{color:var(--secondary)}
+body>header aside button.on,.parts [aria-pressed=true]{background:var(--ink);color:var(--lime)}
+#tools #plans{font-size:18px;min-width:0;color:var(--ink)}
+#tools button:last-child svg{stroke-width:3.4;display:block;margin:auto}
+#tools button:first-of-type,#hero .cycle .line button{color:var(--accent);font-weight:600}
+#days{margin:4px 0 16px}
+#days button{display:grid;grid-template-rows:18px 26px 8px;justify-items:center;align-items:center;padding:7px 0;font-weight:500}
+#days button b{margin:0;font-weight:700}
+#days .picked:not(.today){outline-offset:-1px}
+#days .today{box-shadow:none}
+#hero section,#summary section{padding:18px;border-radius:22px}
+#hero section .topic h1,#summary h1{font-size:var(--title);letter-spacing:0;line-height:1.25;margin:8px 0}
+#hero section .topic small,#summary section>small{font-weight:600;letter-spacing:.2px}
+#hero section .facts{margin-top:8px;color:#dce7df}
+#hero .cycle strong{font-size:14px}
+#hero .cycle progress{border:0;border-radius:4px;overflow:hidden}
+#hero .cycle progress::-webkit-progress-value,.bars i{background:#50a25e}
+#hero .cycle p{margin-top:10px}
+#list h2,.resultTitle,.panel h2{letter-spacing:0;font-size:18px;line-height:1.4}
+#list h2,.resultTitle{margin:20px 0 12px}
+#list h2 small,.resultTitle small{font-size:12px;font-weight:500}
+body article.tile{margin:12px 0}
+.tileInfo img,.tileInfo .placeholder{width:clamp(64px,18vw,76px);height:auto;aspect-ratio:1;flex:none;background:#efefef;color:var(--secondary);border-radius:12px}
+.tileInfo b,.tileInfo small{display:block;overflow-wrap:anywhere}
+.tileInfo b{font-size:16px;line-height:1.4}
+.tileInfo small{font-weight:450;line-height:1.5;margin-top:2px}
+.tileInfo:after,#profile>.block:after{content:'';width:7px;height:7px;border:solid #748276;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);margin:0 5px 0 auto;flex:none}
+.tileInfo[aria-expanded=true]:after{transform:rotate(135deg)}
+#list .check.done:before{background:var(--accent)}
+#list .check:before{background:#dfe6df}
+#library>.line:first-child,#analysisPage>.line:first-child,#profile>h1{min-height:48px;margin:8px 0 12px}
+#profile>h1{display:flex;align-items:center}
+#library h1,#analysisPage h1,#profile h1,#workout h1{font-size:var(--title);letter-spacing:0}
+#library h1,#analysisPage h1{margin:0}
+#library>.line:first-child{padding:0}
+#fav,#analysisPage>.line:first-child button{display:flex;align-items:center;gap:6px;font-size:13px;background:white;border-radius:12px}
+#fav.on{background:var(--ink);color:var(--lime)}
+#fav svg,.tile button[data-name] svg,#profile>.block svg{width:20px;height:20px;vertical-align:middle}
+#fav.on svg,.tile button[data-name][aria-pressed=true] svg{fill:currentColor}
+.tile button[data-name]{color:var(--secondary)}
+.tile button[data-name][aria-pressed=true]{color:var(--accent)}
+#query,#profile label input,#analysisPage select,#filter select,.setRow input{background:white;border:1px solid var(--line);border-radius:12px;min-height:48px;font-size:16px}
+#library #query{margin:0}
+.parts{gap:6px;margin:12px 0}
+.parts button{font-size:13px}
+#analysisPage>.fields{padding:4px;gap:4px;border-radius:16px}
+#analysisPage>.fields .soft{background:transparent;color:var(--secondary)}
+#analysisPage>.fields .on{background:var(--ink);color:var(--lime)}
+.metrics{gap:0;padding:0;margin:4px 0 16px}
+.metrics>div{min-width:0;padding:10px 4px}
+.metrics>div:nth-child(even){padding-left:16px;border-left:1px solid #74827633}
+.metrics strong{font-size:clamp(22px,6.2vw,26px);line-height:1.25;overflow-wrap:anywhere}
+.metrics small{margin-top:4px}
+#profile label{font-size:14px;font-weight:600}
+#profile label input{font-weight:400;margin-top:6px;background:#f8faf6}
+#profile input[type=checkbox]{appearance:none;width:51px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;display:grid;align-items:center}
+#profile input[type=checkbox]:before,#profile input[type=checkbox]:after{content:'';grid-area:1/1;border-radius:22px;background:#dfe6df;width:51px;height:31px}
+#profile input[type=checkbox]:after{width:27px;height:27px;margin-left:2px;background:white;box-shadow:0 1px 4px #0002}
+#profile input:checked:before{background:var(--accent)}
+#profile input:checked:after{transform:translateX(20px)}
+#profile>.block{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;font-size:15px;margin:12px 0;border-radius:var(--rad)}
+#profile>.block svg{color:var(--accent)}
+nav{display:grid;justify-content:stretch;gap:0;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:none}
+nav button,nav button.on{justify-content:center;width:100%;gap:3px;align-content:center;font-weight:600}
+nav button svg,nav button.on svg{width:48px;height:28px;padding:3px 13px;margin:0;box-shadow:none;border-radius:16px}
+#box{color:var(--ink);border-radius:20px}
+#box h2{font-size:18px}
+@media(max-width:380px){#hero section{padding:16px}.tileInfo{gap:8px}#hero section .facts{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.tileInfo:after,#profile input:after{transition:transform .18s}}
