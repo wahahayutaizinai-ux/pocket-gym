@@ -132,7 +132,7 @@ function historyPreview(n,i,p,r){
   content+=list.map(x=>{
    const m=report?.moves.find(m=>m.name===x.name)||p.days.flatMap(d=>d.items).find(m=>m.name===x.name)
    const lib=[...gym,...moves].find(y=>y[0]===x.name)
-   return card([x.name,m?.part||lib?.[1]||'训练',x.dose||'已打卡',m?.tip||lib?.[3]||''], '<svg role="img" aria-label="已打卡" width="24" height="24" style="flex:none;margin:0 8px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#34C759"/><path d="M6.9 12.3l3.3 3.4 6.9-7.5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+   return card([x.name,m?.part||lib?.[1]||'训练',x.dose||'已打卡',m?.tip||lib?.[3]||''], '<svg role="img" aria-label="已打卡" width="24" height="24" style="flex:none;margin:0 8px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--success-fill)"/><path d="M6.9 12.3l3.3 3.4 6.9-7.5" fill="none" stroke="var(--white)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
   }).join('')
  }
  if(!has&&base?.items.length)content+='<h2>计划参考</h2><p class="muted">按当前周计划显示，不计入训练记录。</p>'+base.items.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest],null)).join('')
@@ -320,15 +320,16 @@ function reportUI(){
  mainBtn('生成分享海报','poster()')+button('返回训练','current();show(0)','soft block')
 }
 function poster(){
+ const colorToken=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim()
  const a=selectedReport,c=document.createElement('canvas');c.width=1080;c.height=1440
  const g=c.getContext('2d')
- function label(str,x,y,size,color='#fff'){g.fillStyle=color;g.font='bold '+size+'px Inter, sans-serif';g.fillText(str,x,y,930)}
- g.fillStyle='#14271f';g.fillRect(0,0,1080,1440)
- label('随身练   /   POCKET GYM',76,130,44,'#befa63');label(stamp(a.when),76,310,46)
+ function label(str,x,y,size,color=colorToken('on-hero')){g.fillStyle=color;g.font='bold '+size+'px Inter, sans-serif';g.fillText(str,x,y,930)}
+ g.fillStyle=colorToken('hero');g.fillRect(0,0,1080,1440)
+ label('随身练   /   POCKET GYM',76,130,44,colorToken('hero-accent'));label(stamp(a.when),76,310,46)
  label(a.title,76,450,96)
- values(a).forEach(([n,v],i)=>{let x=76+i%2*475,y=680+Math.floor(i/2)*240;label(n,x,y,40);g.save();g.translate(x,y+105);g.scale(Math.min(1,420/(String(v).length*59)),1);label(String(v),0,0,90,'#befa63');g.restore()})
+ values(a).forEach(([n,v],i)=>{let x=76+i%2*475,y=680+Math.floor(i/2)*240;label(n,x,y,40);g.save();g.translate(x,y+105);g.scale(Math.min(1,420/(String(v).length*59)),1);label(String(v),0,0,90,colorToken('hero-accent'));g.restore()})
  label(partsOf(a.quick?a.moves:workouts(a)).join(' · '),76,1190,48)
- label(a.pr?.length?'PR  '+a.pr.join(' / '):'训练记录   /   '+stamp(a.when),76,1330,38,'#befa63')
+ label(a.pr?.length?'PR  '+a.pr.join(' / '):'训练记录   /   '+stamp(a.when),76,1330,38,colorToken('hero-accent'))
  const url=c.toDataURL()
  modal('分享海报','<img style="width:100%" src="'+url+'"><a class="block" download="PocketGym.png" href="'+url+'">下载 PNG · 也可长按图片保存</a>')
 }
@@ -353,12 +354,12 @@ function analytics(){
  '<div class="bars">'+bars.map((n,i)=>'<i title="'+stamp(days[i])+' · '+n+' 次" style="height:'+Math.max(4,n*100/Math.max(1,...bars))+'%"></i>').join('')+'</div>'+line('<small>'+stamp(start)+'</small>','<small>今天</small>')+
  '<small>时长、组数、容量仅统计逐组训练。容量按 kg × 数字次数计算，时长和文字次数不计。</small></div>'+
  '<div class="panel"><h2>肌群频率</h2>'+line(physique(freq,false,true)+physique(freq,true,true),'<div>'+ (Object.entries(freq).sort((a,b)=>b[1]-a[1]).map(([x,y])=>'<p>'+esc(x)+'　'+y+' 次</p>').join('')||'暂无训练')+'</div>')+'<small>正面 / 背面　·　浅橙 1–2 次，深橙 3 次以上</small></div>'+
- '<div class="panel"><h2>单项重量 · 历史 PR</h2>'+(names.length?'<select onchange="metric=this.value;analytics()">'+names.map(n=>'<option '+(n===metric?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><strong>'+record(metric)+' kg</strong>　最近 '+points.length+' 次训练<svg viewBox="0 0 290 103" width="100%"><polyline fill="none" stroke="#34784b" stroke-width="3" points="'+dots.join(' ')+'"/>'+dots.map(([x,y],i)=>'<circle r="4" cx="'+x+'" cy="'+y+'" fill="#14271f"/><text x="'+x+'" y="'+(y-6)+'" font-size="10" text-anchor="middle">'+points[i]+'</text>').join('')+'</svg>':'完成逐组训练后显示重量曲线。')+'</div>'+
+ '<div class="panel"><h2>单项重量 · 历史 PR</h2>'+(names.length?'<select onchange="metric=this.value;analytics()">'+names.map(n=>'<option '+(n===metric?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select><strong>'+record(metric)+' kg</strong>　最近 '+points.length+' 次训练<svg viewBox="0 0 290 103" width="100%"><polyline fill="none" stroke="var(--accent)" stroke-width="3" points="'+dots.join(' ')+'"/>'+dots.map(([x,y],i)=>'<circle r="4" cx="'+x+'" cy="'+y+'" fill="var(--text-primary)"/><text x="'+x+'" y="'+(y-6)+'" font-size="10" text-anchor="middle">'+points[i]+'</text>').join('')+'</svg>':'完成逐组训练后显示重量曲线。')+'</div>'+
  '<h2>历史训练</h2>'+range.slice().reverse().map(a=>button(stamp(a.when)+' · '+esc(a.title)+'　'+minutes(a),'openReport('+reports.indexOf(a)+')','soft block')).join('')+button('查看打卡与循环记录','stats()','soft block')
 }
 function profileUI(){
  $('profile').innerHTML='<h1>我的</h1><div class="panel"><label>昵称<input maxlength="24" onchange="preferences.name=this.value;putPrefs()" value="'+esc(preferences.name||'')+'"></label><label>训练目标<input maxlength="32" onchange="preferences.goal=this.value;putPrefs()" value="'+esc(preferences.goal||'')+'"></label>'+
  line('自动组间休息','<input type="checkbox" aria-label="自动组间休息" '+(preferences.rest!==false?'checked':'')+' onchange="preferences.rest=this.checked;putPrefs()">')+
  '<small>全部逐组训练 · '+reports.length+' 次　'+padTime(sum(reports,a=>a.ms))+'</small></div>'+
- button(icon(7)+'管理训练计划','show(0);manage()','soft block')+button(icon(5)+'我的收藏 · '+favorites.length,'favOnly=true;show(1)','soft block')+button(icon(4)+'独立计时器','show(2)','soft block')
+ button(icon(7)+'管理训练计划','show(0);manage()','soft block')+button(icon(5)+'我的收藏 · '+favorites.length,'favOnly=true;show(1)','soft block')+button(icon(4)+'独立计时器','show(2)','soft block')+appearance.entry()
 }
