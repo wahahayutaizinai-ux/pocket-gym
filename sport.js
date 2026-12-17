@@ -17,7 +17,7 @@ function previewDate(n,i,p,r){
  const label=stamp(n)+(item&&r?' · 第 '+round+' 轮 · Day '+(pos+1)+' / '+p.days.length:' · 周'+labels[i])
  const note=p.flow==='task'?'按每天推进一天预估，实际安排随完成进度变化。':'仅预览，不影响训练进度。'
  const title=item?.title||'顺延休息'
- $('hero').innerHTML='<section>'+line('<div class="topic"><small>'+label+'</small><h1>'+esc(title)+'</h1><span>'+esc(ids.length?(parts.join(' · ')===title?'训练预览':parts.join(' · ')):item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span><div class="facts">'+(ids.length?ids.length+' 个动作 / '+sum(ids,m=>m.sets)+' 组':'')+'</div></div>',ids.length?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):'')+mainBtn('返回今天','current();show(0)')+'</section><p class="muted">'+note+'</p>'
+ $('hero').innerHTML='<section>'+line('<div class="topic"><small>'+label+'</small><h1>'+esc(title)+'</h1><span>'+esc(ids.length?(parts.join(' · ')===title?'训练预览':parts.join(' · ')):item?'当天没有训练安排':'下次开始 '+stamp(r.due))+'</span><div class="facts">'+(ids.length?ids.length+' 个动作 · '+sum(ids,m=>m.sets)+' 组':'')+'</div></div>',ids.length?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):'')+mainBtn('返回今天','current();show(0)')+'</section><p class="muted">'+note+'</p>'
  $('list').innerHTML=ids.length?'<h2>训练预览</h2>'+ids.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest])).join(''):''
  $('later').innerHTML=''
  document.querySelectorAll('#days button').forEach((b,j)=>{b.classList.toggle('picked',j===i);b.setAttribute('aria-pressed',String(j===i))})
@@ -61,11 +61,24 @@ const icon=i=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" strok
 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 'M4 20v-6m8 6V4m8 16V9',
 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
-'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m5 5 2-2m-9 5v4l3 1'
+'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m5 5 2-2m-9 5v4l3 1',
+'M12 21 3.8 12.7C-1.5 7 6 0 12 6.5 18 0 25.5 7 20.2 12.7Z',
+'M5 12h.1M12 12h.1M19 12h.1',
+'M6 4h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M8 2v4m8-4v4M4 10h16M9 15l2 2 4-4'
 ][i]+'"/></svg>'
 function bootSport(){
  document.querySelectorAll('nav button').forEach((b,i)=>b.innerHTML=icon(i)+b.textContent)
  $('quick').innerHTML=icon(4)
+ $('fav').innerHTML=icon(5)+'收藏'
+ $('tools').lastElementChild.innerHTML=icon(6)
+ document.addEventListener('error',e=>{
+  if(e.target.matches?.('.tileInfo img')){
+   const fallback=document.createElement('span')
+   fallback.className='placeholder'
+   fallback.innerHTML=icon(0)
+   e.target.replaceWith(fallback)
+  }
+ },true)
  $('days').ontouchstart=e=>slideX=e.touches[0].clientX
  $('days').ontouchend=e=>{const dx=e.changedTouches[0].clientX-slideX;if(Math.abs(dx)>46){shiftWeek+=Math.sign(-dx);render()}}
  if(book.live&&!book.live.paused)track()
@@ -147,7 +160,7 @@ function heroUI(){
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- '<section>'+line('<div class="topic"><small>'+dateLabel+'</small><h1>'+esc(title)+'</h1><span>'+(r?'Day '+(r.pos+1)+' / '+p.days.length+' · ':'')+esc(waiting?stamp(r.due)+' 开始':(parts.length===1&&parts[0]===title.trim()?parts[0]:target||parts.join(' · '))||'今天好好休息')+'</span>'+(n?'<div class="facts">约 '+mins+' 分钟 / '+n+' 个动作 / '+sets+' 组</div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
+ '<section>'+line('<div class="topic"><small>'+dateLabel+'</small><h1>'+esc(title)+'</h1><span>'+(r?'Day '+(r.pos+1)+' / '+p.days.length+' · ':'')+esc(waiting?stamp(r.due)+' 开始':(parts.length===1&&parts[0]===title.trim()?parts[0]:target||parts.join(' · '))||'今天好好休息')+'</span>'+(n?'<div class="facts">约 '+mins+' 分钟 · '+n+' 个动作 · '+sets+' 组</div>':'')+'</div>',n?physique(counts,parts.includes('背部')||parts.includes('臀部'))+'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':'')+
  cta+'</section>'+
  '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
  (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
@@ -156,13 +169,13 @@ function heroUI(){
 function star(b){
  const name=b.dataset.name,i=favorites.indexOf(name)
  if(i<0)favorites.push(name);else favorites.splice(i,1)
- putPrefs();b.textContent=i<0?'♥':'♡'
+ putPrefs();b.setAttribute('aria-pressed',String(i<0))
  if(favOnly&&i>=0)search()
 }
 function card([name,part,reps,tip,rest],action=''){
  const demo=media(name),src=demo.match(/src="([^"]+)"/)?.[1]
  const error=/蹲|腿举/.test(name)?'膝盖内扣、脚跟抬起':/推|卧撑/.test(name)?'耸肩、下放过快':/弯举|划船|下拉/.test(name)?'躯干摆动借力、回程失控':/卷腹|支撑/.test(name)?'屏息或用颈部代偿':'借惯性甩动、忽略还原过程'
- return '<article class="exercise tile"><header><button class="tileInfo" aria-expanded="false" onclick="expandMove(this)">'+(src?'<img loading="lazy" src="'+src+'" alt="">':'<span class="placeholder">'+icon(0)+'</span>')+'<span><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(gear(name))+'</small><small>'+esc(reps)+(rest?' · 休 '+rest+'s':'')+'</small></span></button>'+ (action||'<button aria-label="收藏动作" data-name="'+esc(name)+'" onclick="star(this)">'+(favorites.includes(name)?'♥':'♡')+'</button>')+'</header><div hidden class="teach"><template>'+demo+'</template><p>'+esc(tip||'按个人计划执行')+'</p><p>常见错误 · '+error+'</p>'+(rest?button('休息 '+rest+' 秒','restFor('+rest+')','rest'):'')+'</div></article>'
+ return '<article class="exercise tile"><header><button class="tileInfo" aria-expanded="false" onclick="expandMove(this)">'+(src?'<img loading="lazy" src="'+src+'" alt="">':'<span class="placeholder">'+icon(0)+'</span>')+'<span><b>'+esc(name)+'</b><small>'+esc(part)+' · '+esc(gear(name))+'</small><small>'+esc(reps)+(rest?' · 休 '+rest+' 秒':'')+'</small></span></button>'+ (action||'<button aria-label="收藏动作" data-name="'+esc(name)+'" aria-pressed="'+favorites.includes(name)+'" onclick="star(this)">'+icon(5)+'</button>')+'</header><div hidden class="teach"><template>'+demo+'</template><p>'+esc(tip||'按个人计划执行')+'</p><p>常见错误 · '+error+'</p>'+(rest?button('休息 '+rest+' 秒','restFor('+rest+')','rest'):'')+'</div></article>'
 }
 function expandMove(b){
  const el=b.closest('article').querySelector('.teach')
@@ -345,7 +358,7 @@ function analytics(){
 }
 function profileUI(){
  $('profile').innerHTML='<h1>我的</h1><div class="panel"><label>昵称<input maxlength="24" onchange="preferences.name=this.value;putPrefs()" value="'+esc(preferences.name||'')+'"></label><label>训练目标<input maxlength="32" onchange="preferences.goal=this.value;putPrefs()" value="'+esc(preferences.goal||'')+'"></label>'+
- line('自动组间休息','<input type="checkbox" style="width:44px" '+(preferences.rest!==false?'checked':'')+' onchange="preferences.rest=this.checked;putPrefs()">')+
+ line('自动组间休息','<input type="checkbox" aria-label="自动组间休息" '+(preferences.rest!==false?'checked':'')+' onchange="preferences.rest=this.checked;putPrefs()">')+
  '<small>全部逐组训练 · '+reports.length+' 次　'+padTime(sum(reports,a=>a.ms))+'</small></div>'+
- button('管理训练计划','show(0);manage()','soft block')+button('我的收藏 · '+favorites.length,'favOnly=true;show(1)','soft block')+button('独立计时器','show(2)','soft block')
+ button(icon(7)+'管理训练计划','show(0);manage()','soft block')+button(icon(5)+'我的收藏 · '+favorites.length,'favOnly=true;show(1)','soft block')+button(icon(4)+'独立计时器','show(2)','soft block')
 }
