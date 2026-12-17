@@ -132,7 +132,7 @@ function historyPreview(n,i,p,r){
   content+=list.map(x=>{
    const m=report?.moves.find(m=>m.name===x.name)||p.days.flatMap(d=>d.items).find(m=>m.name===x.name)
    const lib=[...gym,...moves].find(y=>y[0]===x.name)
-   return card([x.name,m?.part||lib?.[1]||'训练',x.dose||'已打卡',m?.tip||lib?.[3]||''], '<span aria-label="已打卡" style="color:#278843;padding:10px">✓</span>')
+   return card([x.name,m?.part||lib?.[1]||'训练',x.dose||'已打卡',m?.tip||lib?.[3]||''], '<svg role="img" aria-label="已打卡" width="24" height="24" style="flex:none;margin:0 8px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#34C759"/><path d="M6.9 12.3l3.3 3.4 6.9-7.5" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
   }).join('')
  }
  if(!has&&base?.items.length)content+='<h2>计划参考</h2><p class="muted">按当前周计划显示，不计入训练记录。</p>'+base.items.map(m=>card([m.name,m.part,dose(m),m.tip,m.rest],null)).join('')
