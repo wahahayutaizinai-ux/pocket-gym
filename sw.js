@@ -1,5 +1,5 @@
 const key='pocket-gym-v1'
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','plan.js','gym.js','app.webmanifest','muscles.webp','sport.css?v=ip1','sport.js?v=ip2','theme.js?v=3','templates.json','inter-latin-wght-normal.woff2'])).then(()=>self.skipWaiting()))
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','plan.js','gym.js','app.webmanifest','muscles.webp','sport.css?v=pal3','sport.js?v=pal3','theme.js?v=3','templates.json','inter-latin-wght-normal.woff2'])).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(clients.claim())
 self.onfetch=e=>{
  const r=e.request

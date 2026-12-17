@@ -412,7 +412,7 @@ const buddy=(()=>{
   const rest=!n||home.waiting,finish=n&&pct===100,again=last!=null&&civil()-last>=7
   const name=rest?'Bobo':chosen(),state=finish?2:pct?1:0
   const greeting=dayPart<11?'早安，一起唤醒身体吧':dayPart<18?'下午好，来活动一下吧':'晚上好，按自己的节奏练'
-  let lines=rest?['今天好好休息，明天见','喝口水，给身体充充电','伸个懒腰，恢复也算训练']:finish?['今天的训练顺利完成','认真练完，值得庆祝','收工啦，辛苦你了']:pct?['已经开始了，稳稳往前','下一项也按自己的节奏','每次坚持都算数，继续吧']:again?['欢迎回来，慢慢找回节奏','从熟悉的动作重新开始','好久不见，一起热热身']: [name==='Poko'?greeting:cast[name][3],cast[name][4],home.r?'今天的计划，咱们一起练':'准备好了就从第一项开始']
+  let lines=rest?['我先眯一会儿，你也放松下','喝口水，给身体充充电','伸个懒腰，恢复也算训练']:finish?['今天的训练顺利完成','认真练完，值得庆祝','收工啦，辛苦你了']:pct?[name==='Vina'?'都练到这了，再来一组？':'已经开始了，稳稳往前','下一项也按自己的节奏','每次坚持都算数，继续吧']:again?['欢迎回来，慢慢找回节奏','从熟悉的动作重新开始','好久不见，一起热热身']: [name==='Poko'?greeting:cast[name][3],cast[name][4],home.r?'今天的计划，咱们一起练':'准备好了就从第一项开始']
   pool=(rest?[7,5,8]:cast[name][state]).map((pose,i)=>({pose,name,msg:lines[i]}))
   pick=rest?civil()%3:0
   return '<button class="palHero" aria-label="和'+name+'互动" onclick="buddy.tap(this)">'+poseHTML()+'</button>'
@@ -427,7 +427,7 @@ const buddy=(()=>{
  function hero(n,pct,text,body,ring,cta){
   const art=homeArt(n,pct)
   if(!art)return ''
-  return '<section class="planHero withPal">'+line(text,art)+'<div class="palLine">'+esc(pool[pick].msg)+'</div><div class="palBottom">'+body+ring+cta+'</div></section>'
+  return '<section class="planHero withPal">'+line('<div class="palCopy">'+text+'<button class="palLine" aria-live="polite" onclick="this.closest(\'section\').querySelector(\'.palHero\').click()">'+esc(pool[pick].msg)+'</button></div>',art)+'<div class="palBottom">'+body+ring+cta+'</div></section>'
  }
  let timeout
  function dismiss(){clearTimeout(timeout);$('palEvent')?.remove()}

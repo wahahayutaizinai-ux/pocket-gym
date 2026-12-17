@@ -341,3 +341,15 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 #palEvent:not(.cheer) small{display:none}
 
 .palDemo{position:relative}
+
+#hero .withPal .palCopy{flex:1;min-width:0}
+#hero .withPal .palHero{position:relative;isolation:isolate;height:116px;flex-basis:31%}
+#hero .withPal .palHero:before{content:"";position:absolute;inset:12% 0 4%;background:color-mix(in srgb,var(--hero-accent) 14%,transparent);border-radius:56% 44% 58% 42%;transform:rotate(-13deg);z-index:-1}
+#hero .withPal .palHero:after{content:"";position:absolute;right:0;top:4%;width:15px;height:20px;background:var(--hero-accent);clip-path:polygon(50% 0,62% 37%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 37%)}
+#hero .withPal .palLine{position:relative;display:block;width:fit-content;max-width:96%;margin:11px 0 0;padding:7px 12px;min-height:0;background:#f1f6e9;color:#14271f;border-radius:13px 3px 13px 13px;font-size:13px;line-height:18px;font-weight:600;white-space:normal;text-align:left}
+#hero .withPal .palLine:after{content:"";position:absolute;right:-8px;top:0;width:12px;height:12px;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+#hero .withPal .palLine:before{content:"";position:absolute;inset:-6px 0}
+#hero .withPal .palBottom{margin-top:14px;gap:12px}
+#hero .withPal .palBottom .physique{background:var(--hero-track);border-radius:14px}
+#hero .withPal .palBottom .physique svg{height:46px;width:19.88px}
+@media(min-width:480px){#hero .withPal .palHero{max-width:132px;height:130px;margin-right:12px}}
