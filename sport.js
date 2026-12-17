@@ -399,7 +399,7 @@ const buddy=(()=>{
  const active=()=>mode()==='active'
  const tips=()=>preferences.coach!==false
  const chosen=()=>names.includes(preferences.buddy)?preferences.buddy:'Poko'
- function img(name,i){return '<img alt="'+name+'" width="100" height="100" src="ip/'+name+'-'+i+'.webp" draggable="false">'}
+ function img(name,i){return '<img alt="'+name+'" width="100" height="100" src="ip/'+name+'-'+i+'.webp?v=90" draggable="false">'}
  function sessions(){
   const ids=new Set(reports.map(a=>a.key))
   return reports.filter(a=>workouts(a).length).map(a=>a.when).concat([...new Map(historyRows().filter(x=>!ids.has(x.session)).map(x=>[x.session,x.when])).values()]).sort((a,b)=>a-b)
@@ -447,7 +447,7 @@ const buddy=(()=>{
   const prior=ds.filter(n=>n<civil()).at(-1)
   if(round)event('all',0,'整轮训练完成！'+(a.rest?'':badge))
   else if(a.pr?.length)event('Max',11,'刷新个人纪录！'+badge)
-  else if(num===1)event('Mia',6,'第一次训练完成！'+badge)
+  else if(num===1)event('Mia',4,'第一次训练完成！'+badge)
   else if(prior!=null&&civil()-prior>=7&&ds.filter(x=>x===civil()).length===1)event('Poko',8,'欢迎回来，重新出发！'+badge)
   else if(idx>=0)event(names[idx],cast[names[idx]][2][0],'累计训练 '+num+' 次'+badge)
   else event('Poko',11,'今天的努力已记下！')
