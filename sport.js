@@ -22,6 +22,7 @@ function planHero(title,ids,label,note,cta,percent=null){
  const body=n?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):''
  const ring=n&&percent!==null?'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':''
  const text='<div class="topic">'+label+'<h1 class="todayTitle">'+esc(title)+'</h1>'+note+facts+'</div>'
+ if(percent!==null){const rich=buddy.hero(n,percent,text,body,ring,cta);if(rich)return rich}
  return '<section class="planHero">'+line(text,body+ring)+cta+'</section>'
 }
 function previewDate(n,i,p,r){
@@ -219,7 +220,7 @@ function beginWorkout(){
  const list=ids.map((m,i)=>({...m,key:keys[i],rows:rowsFor(m)})).filter(m=>!home.done(m.key))
  if(!list.length)return quickReport()
  book.live={key,keys,id:active||mode,plan:p.name,title,round:r?.round,pos:r?.pos,finished,totalDays,moves:list,index:0,t:Date.now(),ms:0}
- writeBook();show(5)
+ writeBook();show(5);buddy.start(book.live)
 }
 function track(){
  const s=book.live
@@ -293,11 +294,11 @@ function paintWorkout(){
  $('workout').innerHTML=line(button(s.paused?'继续':'暂停','pauseSession()'),'<strong id="elapsed">'+minutes(s)+'</strong>'+button('结束','endSession()','danger soft'))+
  (s.paused?'<section class="hold"><h1>训练已暂停</h1>'+mainBtn('继续训练','pauseSession()')+'</section>':
  line('<div><small>动作 '+(i+1)+' / '+s.moves.length+'　·　'+esc(m.part)+'</small><h1>'+esc(m.name)+'</h1></div>',button('替换','replaceMove()'))+
- (media(m.name)||'<div class="panel placeholderWide">'+icon(0)+' 自定义动作</div>')+'<p>'+esc(m.tip)+'</p><div class="panel"><small>上次 · '+(old?esc(completed(old).map(x=>(x.kg?x.kg+' kg × ':'')+x.reps).join(' / ')):'暂无逐组记录')+'</small>'+
+ '<div class="palDemo">'+(media(m.name)||'<div class="panel placeholderWide">'+icon(0)+' 自定义动作</div>')+'</div>'+buddy.coach(m)+'<div class="panel"><small>上次 · '+(old?esc(completed(old).map(x=>(x.kg?x.kg+' kg × ':'')+x.reps).join(' / ')):'暂无逐组记录')+'</small>'+
  '<p class="muted">目标 '+esc(m.reps)+' · 填实际次数可计算容量</p><div class="setRow"><b>组</b><b>重量 kg</b><b>次数 / 时长</b><b>完成</b></div>'+
  m.rows.map((x,j)=>'<div class="setRow '+(x.ok?'ok':'')+'"><b>'+(j+1)+'</b>'+['kg','reps'].map(k=>'<input aria-label="第'+(j+1)+'组'+k+'" '+(k==='kg'?'inputmode="decimal"':'')+' maxlength="32" placeholder="自重" value="'+esc(x[k])+'" onchange="updateRow('+j+',\''+k+'\',this)">').join('')+button(x.ok?'✓':'○','toggleSet('+j+')',x.ok?'primary':'soft')+'</div>').join('')+
- line(button('− 一组','editSets(-1)'),'<small>休息 '+m.rest+' 秒</small>'+button('＋ 一组','editSets(1)'))+'</div>'+
- '<div class="dock">'+(s.until>Date.now()?'<div id="restBar" class="line"><b id="restTime"></b>'+button('−15','restChange(-15)')+button('+15','restChange(15)')+button('跳过','restChange(0)')+'</div>':'')+
+ line(button('− 一组','editSets(-1)'),'<small>休息 '+m.rest+' 秒</small>'+button('＋ 一组','editSets(1)'))+(completed(m).length<m.rows.length?button('本动作剩余组已完成','buddy.completeMove()','soft block'):'')+'</div>'+
+ '<div class="dock">'+(s.until>Date.now()?'<div id="restBar" class="line">'+buddy.rest()+'<b id="restTime"></b>'+button('−15','restChange(-15)')+button('+15','restChange(15)')+button('跳过','restChange(0)')+'</div>':'')+
  '<div class="fields">'+(i?button('上一项','jump('+(i-1)+')'):'')+(i<s.moves.length-1?mainBtn('下一项 →','jump('+(i+1)+')'):mainBtn('结束训练','endSession()'))+'</div></div>')
  pulse();window.scrollTo(0,scroll)
 }
@@ -317,9 +318,9 @@ function endSession(){
  s.complete=complete
  if(complete&&!s.round)s.finished++
  if(complete&&s.round&&r&&p&&loopKey(p,r)===s.key){
-  s.finished++;goNext(p,r)
+  s.finished++;goNext(p,r);s.cycleDone=r.pos===0&&s.finished>=s.totalDays
  }
- undoStep=null;reports.push(s);writeBook();current();openReport(reports.length-1)
+ undoStep=null;reports.push(s);writeBook();current();openReport(reports.length-1);if(complete||s.pr.length)buddy.finish(s,s.cycleDone)
 }
 function openReport(i){selectedReport=reports[i];show(6)}
 function quickReport(){
@@ -367,7 +368,7 @@ function analytics(){
  if(!names.includes(metric))metric=names[0]
  const points=reports.filter(a=>a.moves.some(m=>m.name===metric&&completed(m).length)).map(a=>Math.max(...a.moves.filter(m=>m.name===metric).map(best))).slice(-12)
  const dots=points.map((v,i)=>[10+270*i/Math.max(1,points.length-1),90-76*v/Math.max(1,...points)])
- $('analysisPage').innerHTML=line('<h1>训练统计</h1>',button('打卡日历 ›','stats()'))+
+ $('analysisPage').innerHTML=line('<h1>训练统计</h1>',button('打卡日历 ›','stats()'))+buddy.stats(sum(bars,x=>x),sum(list,m=>completed(m).length))+
  '<div class="fields">'+['本周','本月'].map((x,i)=>button(x,"scope='"+(i?'month':'week')+"';analytics()",scope===(i?'month':'week')?'on':'soft')).join('')+'</div>'+
  '<div class="panel">'+metrics([['训练次数',sum(bars,x=>x)],['累计时长',padTime(sum(range,a=>a.ms))],['完成组数',sum(list,m=>completed(m).length)],['容量 kg',volumeAll(list)]])+
  '<div class="bars">'+bars.map((n,i)=>'<i title="'+stamp(days[i])+' · '+n+' 次" style="height:'+Math.max(4,n*100/Math.max(1,...bars))+'%"></i>').join('')+'</div>'+line('<small>'+stamp(start)+'</small>','<small>今天</small>')+
@@ -377,8 +378,118 @@ function analytics(){
  '<h2>历史训练</h2>'+range.slice().reverse().map(a=>button(stamp(a.when)+' · '+esc(a.title)+'　'+minutes(a),'openReport('+reports.indexOf(a)+')','soft block')).join('')+button('查看打卡与循环记录','stats()','soft block')
 }
 function profileUI(){
- $('profile').innerHTML='<h1>我的</h1><div class="panel"><label>昵称<input maxlength="24" onchange="preferences.name=this.value;putPrefs()" value="'+esc(preferences.name||'')+'"></label><label>训练目标<input maxlength="32" onchange="preferences.goal=this.value;putPrefs()" value="'+esc(preferences.goal||'')+'"></label>'+
+ $('profile').innerHTML='<h1>我的</h1>'+buddy.settings()+'<div class="panel"><label>昵称<input maxlength="24" onchange="preferences.name=this.value;putPrefs()" value="'+esc(preferences.name||'')+'"></label><label>训练目标<input maxlength="32" onchange="preferences.goal=this.value;putPrefs()" value="'+esc(preferences.goal||'')+'"></label>'+
  line('自动组间休息','<input type="checkbox" aria-label="自动组间休息" '+(preferences.rest!==false?'checked':'')+' onchange="preferences.rest=this.checked;putPrefs()">')+
  '<small>全部逐组训练 · '+reports.length+' 次　'+padTime(sum(reports,a=>a.ms))+'</small></div>'+
  button(icon(7)+'管理训练计划','show(0);manage()','soft block')+button(icon(5)+'我的收藏 · '+favorites.length,'favOnly=true;show(1)','soft block')+button(icon(4)+'独立计时器','show(2)','soft block')+appearance.entry()
 }
+
+// All character artwork is keyed by original sheet position, row-major from zero.
+const buddy=(()=>{
+ const cast={
+  Poko:[[8,0,6],[4,5,6],[11,0,8],'别急，咱们先动一动','一起慢慢练，今天也很棒'],
+  Max:[[8,4,3],[5,9,4],[11,10,3],'准备好了，来组漂亮的','稳住动作，力量在积累'],
+  Vina:[[4,1,9],[5,6,8],[11,2,9],'计划写好了，轮到你啦','认真练完，今天算你赢'],
+  Mia:[[8,3,0],[5,7,10],[6,4,11],'跟上节奏，一起动起来','你看，第一步没那么难'],
+  Leo:[[8,7,4],[6,10,5],[9,10,11],'看清动作，再开始第一组','动作质量比速度更重要'],
+  Bobo:[[0,4,8],[9,10,5],[8,11,2],'慢一点也算在前进','先喝口水，再慢慢来']
+ }
+ const names=Object.keys(cast),goals=[1,3,7,10,20,30],badges=['初次启程','力量萌芽','七次坚持','十次同行','训练观察家','稳步成长']
+ const mode=()=>preferences.company||'simple'
+ const active=()=>mode()==='active'
+ const tips=()=>preferences.coach!==false
+ const chosen=()=>names.includes(preferences.buddy)?preferences.buddy:'Poko'
+ function img(name,i){return '<img alt="'+name+'" width="100" height="100" src="ip/'+name+'-'+i+'.webp" draggable="false">'}
+ function sessions(){
+  const ids=new Set(reports.map(a=>a.key))
+  return reports.filter(a=>workouts(a).length).map(a=>a.when).concat([...new Map(historyRows().filter(x=>!ids.has(x.session)).map(x=>[x.session,x.when])).values()]).sort((a,b)=>a-b)
+ }
+ function hint(name,index,msg){return '<div class="palHint">'+img(name,index)+'<div><b>'+name+'</b><div>'+esc(msg)+'</div></div></div>'}
+ let pool=[],pick=0
+ function homeArt(n,pct){
+  if(mode()==='focus')return ''
+  const logs=sessions(),last=logs.at(-1),dayPart=new Date().getHours()
+  const rest=!n||home.waiting,finish=n&&pct===100,again=last!=null&&civil()-last>=7
+  const name=rest?'Bobo':chosen(),state=finish?2:pct?1:0
+  const greeting=dayPart<11?'早安，一起唤醒身体吧':dayPart<18?'下午好，来活动一下吧':'晚上好，按自己的节奏练'
+  let lines=rest?['今天好好休息，明天见','喝口水，给身体充充电','伸个懒腰，恢复也算训练']:finish?['今天的训练顺利完成','认真练完，值得庆祝','收工啦，辛苦你了']:pct?['已经开始了，稳稳往前','下一项也按自己的节奏','每次坚持都算数，继续吧']:again?['欢迎回来，慢慢找回节奏','从熟悉的动作重新开始','好久不见，一起热热身']: [name==='Poko'?greeting:cast[name][3],cast[name][4],home.r?'今天的计划，咱们一起练':'准备好了就从第一项开始']
+  pool=(rest?[7,5,8]:cast[name][state]).map((pose,i)=>({pose,name,msg:lines[i]}))
+  pick=rest?civil()%3:0
+  return '<button class="palHero" aria-label="和'+name+'互动" onclick="buddy.tap(this)">'+poseHTML()+'</button>'
+ }
+ function poseHTML(){const a=pool[pick];return '<span class="palPose '+(a.name==='Bobo'&&a.pose===7?'sleep':a.pose===9?'tired':'')+'">'+img(a.name,a.pose)+'</span>'}
+ function tap(b){
+  pick=(pick+1+Math.floor(Math.random()*(pool.length-1)))%pool.length
+  b.innerHTML=poseHTML()
+  b.closest('section').querySelector('.palLine').textContent=pool[pick].msg
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate([{transform:'scale(1)'},{transform:'translateY(-5px) scale(1.045)'},{transform:'scale(1)'}],{duration:330})
+ }
+ function hero(n,pct,text,body,ring,cta){
+  const art=homeArt(n,pct)
+  if(!art)return ''
+  return '<section class="planHero withPal">'+line(text,art)+'<div class="palLine">'+esc(pool[pick].msg)+'</div><div class="palBottom">'+body+ring+cta+'</div></section>'
+ }
+ let timeout
+ function dismiss(){clearTimeout(timeout);$('palEvent')?.remove()}
+ function event(name,pose,msg,cheer=true){
+  dismiss()
+  if(mode()==='focus'||!cheer&&!active())return
+  const el=document.createElement('button')
+  el.id='palEvent';el.onclick=dismiss;el.setAttribute('aria-label',msg+'，轻点跳过')
+  el.innerHTML='<span class="palCast">'+(name==='all'?names.map(k=>img(k,cast[k][2][0])).join(''):img(name,pose))+'</span><strong>'+esc(msg)+'</strong><small>轻点跳过</small>'
+  if(cheer)el.className='cheer'
+  if(!cheer){el.tabIndex=-1;el.setAttribute('aria-label',msg)}
+  ;(cheer?document.body:$('workout').querySelector('.palDemo')).append(el);timeout=setTimeout(dismiss,cheer?1750:1200)
+ }
+ function finish(a={},round=false){
+  const ds=sessions(),num=ds.length,idx=goals.indexOf(num)
+  const badge=idx>=0?' · 解锁「'+badges[idx]+'」':''
+  const prior=ds.filter(n=>n<civil()).at(-1)
+  if(round)event('all',0,'整轮训练完成！'+(a.rest?'':badge))
+  else if(a.pr?.length)event('Max',11,'刷新个人纪录！'+badge)
+  else if(num===1)event('Mia',6,'第一次训练完成！'+badge)
+  else if(prior!=null&&civil()-prior>=7&&ds.filter(x=>x===civil()).length===1)event('Poko',8,'欢迎回来，重新出发！'+badge)
+  else if(idx>=0)event(names[idx],cast[names[idx]][2][0],'累计训练 '+num+' 次'+badge)
+  else event('Poko',11,'今天的努力已记下！')
+ }
+ function start(s){
+  const cardio=muscle(s.moves[0])==='有氧'
+  if(sessions().length===0||cardio)event('Mia',5,'热身开始，跟上自己的节奏',false)
+  else event('Max',4,'稳稳发力，一组一组来',false)
+ }
+ function settings(){
+  const count=sessions().length,name=chosen()
+  return '<div class="panel palSettings"><h2>健身搭子</h2>'+line('<strong>'+name+' · Lv.'+(1+Math.floor(count/5))+'</strong>','累计训练 '+count+' 次')+
+  '<progress max="5" value="'+count%5+'"></progress><small>再练 '+(5-count%5)+' 次升级 · 每 5 次一级</small>'+
+  '<div class="palGrid">'+names.map((k,i)=>'<button aria-pressed="'+(k===name)+'" onclick="buddy.choose('+i+')">'+img(k,cast[k][0][0])+k+'</button>').join('')+'</div>'+
+  '<label>陪伴模式<select onchange="buddy.change(this.value)">'+['active','simple','focus'].map((v,i)=>'<option value="'+v+'" '+(mode()===v?'selected':'')+'>'+['活跃 · 全程陪伴','简洁 · 首页和完成反馈','专注 · 隐藏角色与动效'][i]+'</option>').join('')+'</select></label>'+
+  line('动作教学提示','<input type="checkbox" aria-label="动作教学提示" '+(tips()?'checked':'')+' onchange="buddy.teach(this.checked)">')+
+  '<strong>角色成就</strong><div class="badges">'+goals.map((v,i)=>'<span class="'+(count>=v?'earned':'')+'">'+(count>=v?names[i]+' · '+badges[i]:v+' 次解锁')+'</span>').join('')+'</div></div>'
+ }
+ function choose(i){preferences.buddy=names[i];putPrefs();profileUI()}
+ function change(v){preferences.company=v;putPrefs();dismiss();profileUI()}
+ function teach(v){preferences.coach=v;putPrefs()}
+ function library(n){
+  if(!active()||!tips())return ''
+  if(!n)return hint('Leo',1,favOnly?'点动作旁的心形按钮收藏。':'换个关键词，或试试其他器材。')
+  return sessions().length<3?hint('Leo',7,'点动作看示范，先熟悉动作轨迹。'):''
+ }
+ function coach(m){
+  if(!tips())return ''
+  return active()&&sessions().length<3?hint('Leo',6,m.tip||'留意动作轨迹，保持呼吸。'):'<p>'+esc(m.tip)+'</p>'
+ }
+ function stats(n,sets){
+  return active()?hint('Leo',9,n?'本期训练 '+n+' 次，逐组记录 '+sets+' 组。':'本期暂无记录，先去训练页选个动作吧。'):''
+ }
+ function completeMove(){
+  const s=book.live,m=s.moves[s.index]
+  if(!confirm('确认已完成「'+m.name+'」的所有剩余组？请先核对每组重量和次数。'))return
+  if(m.rows.some(x=>Number(x.kg)>0&&/\d+\s*[–—~至-]\s*\d+/.test(x.reps)))return flash('请先填入实际次数')
+  for(const x of m.rows)x.ok=true
+  s.until=0;saveLive()
+ }
+ return {hero,tap,settings,choose,change,teach,library,stats,coach,active,tips,img,start,finish,event,dismiss,completeMove,
+ plan:()=>active()?hint('Vina',8,'先排好训练日，休息日也要留。'):'',
+ empty:()=>active()?hint('Mia',8,'先选一套计划，或添加你喜欢的动作。'):'',
+ rest:()=>active()?img('Bobo',5):''}
+})()

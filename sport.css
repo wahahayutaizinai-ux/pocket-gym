@@ -293,3 +293,51 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 #hero .planHero .topic small{display:block;line-height:1.45;text-wrap:balance}
 #hero .planHero .topic .facts span{display:inline-block}
 @media(max-width:400px){#hero .planHero .topic h1.todayTitle{font-size:clamp(24px,7vw,27px)}}
+
+/* Training companions */
+#hero .withPal .palHero{background:none;padding:0;flex:0 0 31%;height:98px;overflow:visible;color:inherit}
+.palPose{display:block;height:100%;position:relative}
+.palPose img,.palCast img,.palHint img,.palGrid img,#restBar img{display:block;object-fit:contain;width:100%;height:100%}
+.palLine{font-size:13px;margin:6px 0 12px;color:var(--hero-muted)}
+.palBottom,.palHint,.palCast,#palEvent{display:flex;align-items:center;gap:10px}
+#hero .withPal .physique{width:38px;height:54px;min-width:0;margin:0;padding:0}
+#hero .withPal #ring{width:48px;height:48px;margin:0}
+#hero .withPal #ring b{width:40px;height:40px;font-size:13px}
+#hero .withPal .big{flex:1;margin:0}
+.palHint{padding:8px 0;font-size:13px;line-height:1.5}
+.palHint img{width:52px;height:54px}
+#restBar img{width:32px;height:40px}
+#restBar.line{gap:4px}
+.palGrid,.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.palGrid button{font-size:13px;padding:6px;background:transparent;color:inherit}
+.palGrid img{height:54px;margin-bottom:4px}
+.palGrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--hero);color:var(--on-hero)}
+.badges{grid-template-columns:1fr 1fr}
+.badges span{padding:7px;border-radius:10px;font-size:12px;border:1px solid var(--hero-track)}
+.badges .earned{background:var(--hero);color:var(--on-hero)}
+#palEvent{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);z-index:9999;width:min(92%,410px);background:var(--hero);color:var(--on-hero);padding:12px 16px;border-radius:20px;flex-wrap:wrap;justify-content:center;font-size:14px;white-space:normal}
+#palEvent small{color:inherit;font-size:11px}
+.palCast{gap:2px;justify-content:center}
+.palCast img{width:min(12vw,56px);height:54px}
+.palCast img:only-child{width:60px;height:68px}
+@media(prefers-reduced-motion:no-preference){
+.palPose{animation:palFloat 4s ease-in-out infinite}
+.palPose.tired{animation-duration:6s}
+.palPose.sleep:after{content:'Zzz';position:absolute;right:0;top:6px;font-size:13px;animation:palRise 3s infinite}
+.palCast img:first-child{animation:palJump .65s ease-out 2}
+.cheer:before,.cheer:after{content:'';position:absolute;top:30%;left:10%;background:#befa63;width:14px;height:18px;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);animation:palRise .85s 2}
+.cheer:after{left:88%;background:#ffb454;clip-path:polygon(48% 0,100% 0,63% 40%,96% 40%,18% 100%,40% 56%,0 56%)}
+.cheer .palCast:before{content:'';position:absolute;top:50%;left:22%;width:4px;height:8px;background:#ffa250;box-shadow:180px -12px #befa63,150px 8px #ae94ff,20px -12px #befa63;animation:palRise .8s 2}
+@keyframes palFloat{50%{transform:translateY(-3px)}}
+@keyframes palRise{to{transform:translateY(-24px);opacity:0}}
+@keyframes palJump{45%{transform:translateY(-7px)}}
+}
+
+#hero .withPal .physique{width:44px}
+#hero .withPal .physique svg{width:23.33px;height:54px;margin:auto}
+.palSettings progress{display:block;width:100%;height:7px;accent-color:var(--accent);margin:10px 0 4px}
+#palEvent:not(.cheer){pointer-events:none;top:auto;bottom:0;position:absolute;width:auto;max-width:94%;flex-wrap:nowrap;white-space:nowrap;font-size:13px;padding:6px 12px}
+#palEvent:not(.cheer) img{width:38px;height:40px}
+#palEvent:not(.cheer) small{display:none}
+
+.palDemo{position:relative}
