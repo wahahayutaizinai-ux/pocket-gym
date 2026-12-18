@@ -341,9 +341,10 @@ function reportUI(){
 }
 function poster(){
  const colorToken=name=>getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim()
+ const fontFamily=colorToken('app-font')
  const a=selectedReport,c=document.createElement('canvas');c.width=1080;c.height=1440
  const g=c.getContext('2d')
- function label(str,x,y,size,color=colorToken('on-hero')){g.fillStyle=color;g.font='bold '+size+'px Inter, sans-serif';g.fillText(str,x,y,930)}
+ function label(str,x,y,size,color=colorToken('on-hero')){g.fillStyle=color;g.font='bold '+size+'px '+fontFamily;g.fillText(str,x,y,930)}
  g.fillStyle=colorToken('hero');g.fillRect(0,0,1080,1440)
  label('随身练   /   POCKET GYM',76,130,44,colorToken('hero-accent'));label(stamp(a.when),76,310,46)
  label(a.title,76,450,96)

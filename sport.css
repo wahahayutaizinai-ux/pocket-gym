@@ -1,6 +1,6 @@
-@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
 :root{--shadow:rgb(0 0 0 / 18%);--hairline:rgb(0 0 0 / 6%);--scrim:rgb(12 18 16 / 72%);--lime:var(--primary);--ink:var(--text-primary);--bg:var(--background);--muted:var(--text-secondary);--card:var(--surface);--rad:16px}
-body{background:var(--bg);color:var(--ink);font:15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding: max(12px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font:15px var(--app-font);font-variant-numeric:tabular-nums;padding: max(12px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
 [hidden],body [hidden]{display:none!important}
 button,select,input{min-height:44px;border-radius:12px;transition:background .18s,transform .16s}
 button{min-width:44px}button:active{transform:scale(.96)}
@@ -130,7 +130,7 @@ section .metrics small{color:var(--hero-muted)}section .metrics strong{color:var
 
 /* Shared type, controls and optical alignment */
 :root{--secondary:var(--text-secondary);--line:var(--border);--title:clamp(24px,6.4vw,27px)}
-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.45}
+body{font-family:var(--app-font);line-height:1.45}
 button,input,select{font-family:inherit;font-variant-numeric:tabular-nums}
 button,select{line-height:1.3}
 button{font-weight:600}
@@ -256,7 +256,7 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 .sampleHero strong{font-size:21px;color:var(--on-hero)}
 .sampleHero span{background:var(--primary);color:var(--on-primary);line-height:50px;text-align:center;border-radius:12px;font-size:16px;font-weight:550}
 #lookStatus{text-align:center;padding:18px 0}
-#lookStatus:before{content:"✓";display:inline-grid;place-items:center;border:1px solid;border-radius:50%;font:700 9px/1 system-ui;width:10px;height:10px;margin-right:6px;vertical-align:1px}
+#lookStatus:before{content:"✓";display:inline-grid;place-items:center;border:1px solid;border-radius:50%;font:700 9px/1 var(--app-font);width:10px;height:10px;margin-right:6px;vertical-align:1px}
 @media(max-height:760px){#lookModes{padding-bottom:12px;margin-bottom:16px}#looks{row-gap:14px;padding-bottom:16px}.sampleHero{gap:8px}.sampleTitle{margin:14px 0 10px}}
 @media(min-width:560px){#appearanceDialog{border-radius:22px;height:fit-content;max-height:94dvh}}
 @media(prefers-reduced-motion:no-preference){.changing-theme body,.changing-theme body *{transition:background-color .2s,color .2s,border-color .2s,fill .2s,stroke .2s,box-shadow .2s}}
@@ -376,3 +376,5 @@ body>header aside button.on,.parts [aria-pressed=true],#analysisPage>.fields .on
  #results button[data-name][aria-pressed=true] svg{animation:heartTap .28s ease-out}
  @keyframes heartTap{50%{transform:scale(1.18)}}
 }
+
+button,input,select,textarea,option,dialog,svg text,input::placeholder,textarea::placeholder{font-family:var(--app-font)}
