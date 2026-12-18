@@ -368,7 +368,7 @@ body>header aside button.on,.parts [aria-pressed=true],#analysisPage>.fields .on
 }
 #results .tileInfo[aria-expanded=true]::after{transform:rotate(90deg)}
 #results button[data-name]{display:grid;place-items:center;flex:0 0 44px;padding:0;color:#8e8e93;background:var(--wash);border-radius:50%;height:44px}
-#results button[data-name] svg{width:22px;height:22px}
+#results button[data-name] svg{width:22px;height:22px;fill:currentColor;stroke:none;position:relative;top:1px}
 #results button[data-name][aria-pressed=true]{color:#ed174c;background:#ffedf2}
 [data-appearance=dark] #results button[data-name]{color:#bcbcc1}
 [data-appearance=dark] #results button[data-name][aria-pressed=true]{color:#ff5276;background:#48202c}
