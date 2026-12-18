@@ -411,3 +411,13 @@ button,input,select,textarea,option,dialog,svg text,input::placeholder,textarea:
  #hero .sessionTitle:has(.palLine) h1{max-width:calc(100% - 52px)}
  #hero .sessionCard .palLine{max-width:100%}
 }
+
+.sessionActions{display:grid;grid-template-columns:minmax(88px,31%) minmax(0,1fr);gap:8px;margin-top:16px}
+#hero section.sessionCard .sessionActions .big,.sessionActions .sessionAdjust{min-height:48px;margin:0;border-radius:14px;padding:0 8px}
+.sessionActions .sessionAdjust{background:var(--hero-track);color:var(--on-hero);font-size:14px;font-weight:600}
+#hero section.sessionCard .sessionActions .big{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-primary) 28%,transparent)}
+#box .panel.cycle{padding:16px}
+#box .cycle progress{margin:12px 0}
+@media(max-width:360px){#hero section.sessionCard .sessionActions .big{font-size:14px}}
+
+#hero section.sessionCard .sessionActions .big{background:var(--hero-accent);color:var(--hero);box-shadow:none}

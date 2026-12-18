@@ -171,7 +171,7 @@ details .rest{background:var(--wash);margin:0 0 8px}article details{min-width:0}
 #box .fields button,.actions button{padding:0 5px}
 #editDays{margin:10px 0}
 </style>
-<link rel="stylesheet" href="sport.css?v=bubble9"><style>#list .tileInfo::after{content:none;display:none}</style><div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="discover()">发现计划</button><button aria-label="计划设置" onclick="manage()">•••</button></div><dialog id="appearanceDialog" aria-labelledby="lookTitle"></dialog><dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><span id="kind" hidden></span><div id="days"></div><div id="hero"></div><div id="list"></div><div id="later"></div></main>
+<link rel="stylesheet" href="sport.css?v=actions10"><style>#list .tileInfo::after{content:none;display:none}</style><div id="tools"><select id="plans" aria-label="切换训练计划"></select><button onclick="discover()">发现计划</button><button aria-label="计划设置" onclick="manage()">•••</button></div><dialog id="appearanceDialog" aria-labelledby="lookTitle"></dialog><dialog id="box"></dialog><div id="flash" hidden role="status"></div><main id="plan"><span id="kind" hidden></span><div id="days"></div><div id="hero"></div><div id="list"></div><div id="later"></div></main>
 <main hidden id="library"><div class="line"><h1>动作库</h1><button id="fav" onclick="favOnly=!favOnly;search()">♡ 收藏</button></div><input id="query" type="search" placeholder="搜动作、部位或器材，如 哑铃" aria-label="搜索动作"><div id="filter"></div><div id="results"></div></main>
 <main hidden id="timer"><h2>组间休息</h2><div id="clock">01:00</div><div class="timer"><article><button onclick="start(30)">30 秒</button><button onclick="start(60)">60 秒</button><button onclick="start(90)">90 秒</button></article><article><button onclick="adjustRest(-15)">−15 秒</button><button onclick="adjustRest(15)">+15 秒</button></article><article><button id="pause">开始</button><button onclick="reset()">重置</button></article></div><p>点时长直接开始。切回训练计划后，在右上角查看倒计时。</p></main>
 <main hidden id="analysisPage"></main><main hidden id="profile"></main><main hidden id="workout"></main><main hidden id="summary"></main><footer>计划与打卡仅存于本机 · 默认计划仅供参考<details><summary>如何添加到手机桌面？</summary>iPhone 用 Safari 打开，点分享 → 添加到主屏幕。<br>安卓用 Chrome 打开，点菜单 → 添加到主屏幕或安装应用。</details><details><summary>演示来源</summary>肌肉示意含 AI 生成的分步姿势，可能存在细节偏差。点「看真人」可对照原动作。真人演示采用 Free Exercise DB 的两张关键姿势图循环播放。动画速度不代表训练节奏。主练和辅助说明主要发力部位，实际增肌效果因人而异。</details></footer>
@@ -254,7 +254,7 @@ function planModes(){
  '<button class="soft block" onclick="edit(true)">＋ 固定周计划</button><p>已保存的计划可从首页下拉框切换。固定周计划支持多周自动轮换。</p>')
 }
 function manage(){
- modal('计划设置',(home.ids.length?buddy.plan():buddy.empty())+'<div class="fields"><button class="primary" onclick="edit()">编辑计划</button><button class="soft" onclick="box.close();sharePlan()">分享计划</button></div><button class="block soft" onclick="planModes()">计划模式与循环</button>'+'<p>计划和打卡保存在当前浏览器。换设备前，可逐份分享或导出。</p>'+
+ modal('计划设置',(home.planSummary||'')+(home.ids.length?buddy.plan():buddy.empty())+'<div class="fields"><button class="primary" onclick="edit()">编辑计划</button><button class="soft" onclick="box.close();sharePlan()">分享计划</button></div><button class="block soft" onclick="planModes()">计划模式与循环</button>'+'<p>计划和打卡保存在当前浏览器。换设备前，可逐份分享或导出。</p>'+
  '<button class="primary block" onclick="edit(true)">＋ 新建固定周计划</button><button class="soft block" onclick="newLoop()">＋ 自定义循环计划</button><button class="soft block" onclick="edit(false,true)">复制当前计划</button><button class="soft block" onclick="preview(classic)">恢复原版徒手周计划副本</button>'+
  weeklyTools()+'<button class="soft block" onclick="exportFile()">导出当前计划</button><label>从文件导入副本<input type="file" accept=".json,application/json" onchange="readFile(this.files[0])"></label>'+
  '<button class="soft block" onclick="box.close();choose(\'\')">切回默认计划（保留自建计划）</button>'+
@@ -706,7 +706,7 @@ function undoLast(){
  writeBook();show(0)
 }
 function actionMenu(){
- modal('调整本次训练','<p>临时休息保留当前任务到明天。顺延会在原定日期和今天中较晚的一天上再加一天。跳过保留已打卡动作。</p>'+
+ modal('调整本次训练',home.planSummary+'<p>临时休息保留当前任务到明天。顺延会在原定日期和今天中较晚的一天上再加一天。跳过保留已打卡动作。</p>'+
  '<button class="soft block" onclick="act(1)">临时休息 · 明天再练</button>'+
  '<button class="soft block" onclick="act(2)">顺延一天</button>'+
  '<button class="soft block" onclick="act(3)">提前训练 · 今天开始</button>'+
@@ -937,6 +937,6 @@ $('pause').onclick=()=>{if(end){
  }
  tick()}
 
-</script><script src="sport.js?v=bubble9"></script><script>bootSport();setInterval(()=>{pulse();if(end)tick();if(date.toDateString()!==new Date().toDateString()){current();applyRotation();render()}},500);show(0);receive();if(book.live)show(5)
+</script><script src="sport.js?v=actions10"></script><script>bootSport();setInterval(()=>{pulse();if(end)tick();if(date.toDateString()!==new Date().toDateString()){current();applyRotation();render()}},500);show(0);receive();if(book.live)show(5)
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js')
 </script></body></html>

@@ -210,11 +210,15 @@ function heroUI(){
  const number=r?finished:weekly
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
+ home.planSummary='<div class="panel cycle"><strong>'+(r?'第 '+r.round+' 轮':'本周')+' · 已训练 '+number+' / '+totalDays+' 天</strong>'+
+ '<progress aria-label="训练天数" value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p></div>'+
+ (r&&n&&count===n?button('进入下一天','box.close();act(5)','soft block'):'')+
+ (r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','box.close();undoLast()','soft block'):'')+
+ (latest&&latest!==last?button('今日训练报告','box.close();openReport('+reports.indexOf(latest)+')','soft block'):'')
+ const adjust=r?button('调整训练','actionMenu()','sessionAdjust'):button('计划设置','manage()','sessionAdjust')
+ const controls='<div class="sessionActions">'+adjust+cta+'</div>'
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- planHero(title,ids,cycleLabel,dayNote,cta,status)+
- '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
- (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
- (latest&&latest!==last?button('今日训练报告','openReport('+reports.indexOf(latest)+')'):'')+'</div>'
+ planHero(title,ids,cycleLabel,dayNote,controls,status)
 }
 function star(b){
  const name=b.dataset.name,i=favorites.indexOf(name)
