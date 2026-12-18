@@ -25,11 +25,12 @@ function planHero(title,ids,label,note,cta,status=null){
  const art=today?buddy.hero(n,status):''
  if(art&&!n&&!home.waiting)note=''
  const progress=today&&n&&!home.waiting?'<div class="dayMeter"><span>完成 '+status.count+' / '+n+' 项</span><progress aria-label="动作完成进度" value="'+status.count+'" max="'+n+'"></progress><b>'+status.percent+'%</b></div>':''
+ const bubble=art?'<button class="palLine" aria-live="polite" onclick="this.closest(&quot;section&quot;).querySelector(&quot;.palHero&quot;).click()">'+esc(buddy.message())+'</button>':''
  const meta=label+(today&&n&&!home.waiting?'<small>'+status.label+'</small>':'')
  return '<section class="sessionCard"><div class="sessionTop"><div class="sessionInfo">'+
  (meta?'<div class="sessionMeta">'+meta+'</div>':'')+
- '<div class="sessionTitle">'+body+'<h1>'+esc(title)+'</h1></div>'+facts+(note?'<div class="sessionNote">'+note+'</div>':'')+'</div>'+art+'</div>'+
- progress+(art?'<button class="palLine" aria-live="polite" onclick="this.parentNode.querySelector(&quot;.palHero&quot;).click()">'+esc(buddy.message())+'</button>':'')+cta+'</section>'
+ '<div class="sessionTitle">'+body+'<h1>'+esc(title)+'</h1>'+bubble+'</div>'+facts+(note?'<div class="sessionNote">'+note+'</div>':'')+'</div>'+art+'</div>'+
+ progress+cta+'</section>'
 }
 function previewDate(n,i,p,r){
  const {item,pos,round}=projected(p,r,n,i)

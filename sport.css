@@ -270,7 +270,6 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 /* Training companions */
 .palPose{display:block;height:100%;position:relative}
 .palPose img,.palCast img,.palHint img,.palGrid img,#restBar img{display:block;object-fit:contain;width:100%;height:100%}
-.palLine{font-size:13px;margin:6px 0 12px;color:var(--hero-muted)}
 .palBottom,.palHint,.palCast,#palEvent{display:flex;align-items:center;gap:10px}
 .palHint{padding:8px 0;font-size:13px;line-height:1.5}
 .palHint img{width:52px;height:54px}
@@ -368,8 +367,6 @@ button,input,select,textarea,option,dialog,svg text,input::placeholder,textarea:
 #hero .sessionCard .facts span{font-size:13px;color:var(--hero-muted);white-space:nowrap}
 #hero .sessionCard .facts b{color:var(--on-hero);font-weight:650}
 #hero .sessionCard .palHero{flex:0 0 76px;height:76px;padding:0;background:none;align-self:center}
-#hero .sessionCard .palLine{position:relative;color:var(--hero-muted);display:block;text-align:left;font-size:12px;font-weight:400;line-height:16px;min-height:0;background:none;padding:0;margin-top:8px}
-#hero .sessionCard .palLine:before{content:'';position:absolute;inset:-5px 0}
 #hero .sessionCard .sessionNote span{display:block;margin-top:4px;font-size:13px;color:var(--hero-muted)}
 .dayMeter{margin-top:12px;gap:12px;line-height:20px;font-size:13px;font-weight:600}
 .dayMeter span{font-size:13px;color:var(--on-hero)}
@@ -387,9 +384,30 @@ button,input,select,textarea,option,dialog,svg text,input::placeholder,textarea:
 #hero .sessionCard .facts span{display:inline-flex;align-items:center;gap:4px;font-weight:500}
 #hero .sessionCard .facts svg{flex:none}
 #hero section.sessionCard .facts{gap:4px 10px}
-#hero .sessionCard .palLine{margin:8px 0 0;opacity:.86}
 #hero .sessionCard .sessionMeta small+small:before{content:"·";margin-right:8px}
 #hero .sessionCard .sessionMeta{gap:4px 8px}
 @media(max-width:389px){#hero .sessionCard .facts span{font-size:12px}#hero section.sessionCard .facts{gap:4px 8px}}
 @media(max-width:357px){#hero .sessionCard .facts svg{display:none}}
 @media(min-width:490px){#hero .sessionCard .palHero{height:84px;flex-basis:84px}#hero section.sessionCard .facts{gap:16px}}
+
+#hero .sessionCard .palLine{
+ position:relative;flex:0 1 auto;margin:0 4px 0 auto;min-width:88px;max-width:152px;
+ padding:6px 10px;border-radius:14px;background:color-mix(in srgb,var(--on-hero) 14%,var(--hero));
+ color:var(--on-hero);font-size:12px;line-height:16px;font-weight:500;min-height:32px;text-align:left;text-wrap:balance
+}
+#hero .sessionCard .palLine::after{content:'';position:absolute;right:-6px;top:42%;width:8px;height:10px;background:inherit;clip-path:polygon(0 0,100% 50%,0 100%)}
+#hero .sessionCard .palLine::before{content:'';position:absolute;inset:-6px 0}
+#hero .sessionTitle h1{flex-shrink:0;max-width:100%}
+#hero .sessionTitle:has(.palLine) h1{max-width:calc(100% - 100px)}
+#hero .sessionTitle:has(.physique):has(.palLine) h1{max-width:calc(100% - 152px)}
+@media(max-width:389px){#hero .sessionCard .palLine{padding:6px 8px}#hero .sessionCard .palHero{flex-basis:64px;height:68px}}
+
+@media(max-width:449px){
+ #hero .sessionCard .palLine{max-width:104px;text-align:center}
+ #hero .sessionTitle:has(.palLine) h1{font-size:clamp(22px,6.6vw,26px)}
+}
+@media(max-width:359px){
+ #hero .sessionTitle:has(.palLine){flex-wrap:wrap}
+ #hero .sessionTitle:has(.palLine) h1{max-width:calc(100% - 52px)}
+ #hero .sessionCard .palLine{max-width:100%}
+}
