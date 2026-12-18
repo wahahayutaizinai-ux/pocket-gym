@@ -8,7 +8,7 @@ const appearance=(()=>{
  ['日落橙','FF6924 922309 481504 805747 B93700 FF570F FFCB54'],
  ['薄荷清风','00EDBB 005258 003B3D 446B67 007065 00AA94 53FFDA'],
  ['梦境紫','8142FF 401399 300B65 695688 6D22DB 9036FF E2ADFF'],
- ['蜜桃粉','FF5194 960D49 50092D 845369 C00054 F51474 FFC3DD'],
+ ['蜜桃粉','FF498C FF77AA 2B0A25 79405F C00054 F51474 4C0838'],
  ['极简黑白','101010 090909 090909 595959 101010 101010 FFFFFF']
  ].map(([name,hex])=>({name,colors:hex.split(' ').map(x=>'#'+x)}))
  const modes=['原色','浅色','深色','跟随系统'],key='pg-appearance-v1'
@@ -38,10 +38,11 @@ const appearance=(()=>{
    if(id===7)primary=white
   }
   const wash=dark?'#303030':'#eeeeee',bases=[bg,surface,wash]
-  const accent=readable(dark?shine:link,bases),on=contrast(hero,primary)>=4.6?hero:contrast(white,primary)>contrast(black,primary)?white:black
+  const accent=readable(dark?(id===6?hero:shine):link,bases),on=contrast(hero,primary)>=4.6?hero:contrast(white,primary)>contrast(black,primary)?white:black
   const glow=readable(shine,[hero]),success=dark?'#62db90':'#237143'
-  return {primary,progress:readable(dark?primary:bar,bases,3.05),'on-primary':on,background:bg,surface,hero,'on-hero':white,'hero-accent':glow,
-   'hero-muted':mix(white,hero,.09),'hero-track':mix(hero,shine,.24),'text-primary':text,
+  const heroInk=id===6?'#270820':white
+  return {'hero-button':id===6?'#FFF56B':primary,'hero-button-text':id===6?heroInk:on,primary,progress:readable(dark?primary:bar,bases,3.05),'on-primary':on,background:bg,surface,hero,'on-hero':heroInk,'hero-accent':glow,
+   'hero-muted':mix(heroInk,hero,.09),'hero-track':mix(hero,id===6?white:shine,.24),'text-primary':text,
    'text-secondary':readable(muted,bases),border:dark?'#404040':'#dedede',wash,accent,
    'control-edge':readable(muted,bases,3.1),success,'success-fill':'#34c759',
    'success-soft':mix(surface,success,.1),warning:dark?'#ffca72':'#894a0b',
