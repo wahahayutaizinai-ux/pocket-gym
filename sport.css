@@ -43,8 +43,8 @@ small{font-size:12px;color:var(--text-secondary)}
 .panel h2{margin:0 0 10px}
 .panel p{font-size:14px;line-height:1.5;margin:8px 0 0}
 .panel.cycle{padding:4px 16px 12px}.cycle .line button{color:var(--text-secondary);padding:0;font-size:13px}
-.cycle progress{display:block;appearance:none;width:100%;height:5px;accent-color:var(--accent)}
-progress::-webkit-progress-bar{background:var(--wash);border-radius:6px}progress::-webkit-progress-value{background:var(--accent);border-radius:6px}
+.cycle progress{display:block;appearance:none;width:100%;height:5px;accent-color:var(--progress)}
+progress::-webkit-progress-bar{background:var(--wash);border-radius:6px}progress::-webkit-progress-value{background:var(--progress);border-radius:6px}
 .panel.cycle p{font-size:13px;color:var(--text-secondary)}
 body article.tile{padding:12px;margin:10px 0}
 body article.tile header{display:flex;padding:0;gap:4px;align-items:center}
@@ -152,7 +152,7 @@ body>header aside button.on,.parts [aria-pressed=true]{background:var(--hero);co
 #hero section .facts{margin-top:8px;color:var(--hero-muted)}
 #hero .cycle strong{font-size:14px}
 #hero .cycle progress{border:0;border-radius:4px;overflow:hidden}
-#hero .cycle progress::-webkit-progress-value,.bars i{background:var(--accent)}
+#hero .cycle progress::-webkit-progress-value,.bars i{background:var(--progress)}
 #hero .cycle p{margin-top:10px}
 #list h2,.resultTitle,.panel h2{letter-spacing:0;font-size:18px;line-height:1.4}
 #list h2,.resultTitle{margin:20px 0 12px}
@@ -311,7 +311,7 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 .palGrid,.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .palGrid button{font-size:13px;padding:6px;background:transparent;color:inherit}
 .palGrid img{height:54px;margin-bottom:4px}
-.palGrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:var(--hero);color:var(--on-hero)}
+.palGrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--primary);background:var(--hero);color:var(--on-hero)}
 .badges{grid-template-columns:1fr 1fr}
 .badges span{padding:7px;border-radius:10px;font-size:12px;border:1px solid var(--hero-track)}
 .badges .earned{background:var(--hero);color:var(--on-hero)}
@@ -335,7 +335,7 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 
 #hero .withPal .physique{width:44px}
 #hero .withPal .physique svg{width:23.33px;height:54px;margin:auto}
-.palSettings progress{display:block;width:100%;height:7px;accent-color:var(--accent);margin:10px 0 4px}
+.palSettings progress{display:block;width:100%;height:7px;accent-color:var(--progress);margin:10px 0 4px}
 #palEvent:not(.cheer){pointer-events:none;top:auto;bottom:0;position:absolute;width:auto;max-width:94%;flex-wrap:nowrap;white-space:nowrap;font-size:13px;padding:6px 12px}
 #palEvent:not(.cheer) img{width:38px;height:40px}
 #palEvent:not(.cheer) small{display:none}
@@ -353,3 +353,8 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 #hero .withPal .palBottom .physique{background:var(--hero-track);border-radius:14px}
 #hero .withPal .palBottom .physique svg{height:46px;width:19.88px}
 @media(min-width:480px){#hero .withPal .palHero{max-width:132px;height:130px;margin-right:12px}}
+
+body>header aside button.on,.parts [aria-pressed=true],#analysisPage>.fields .on,#fav.on{background:var(--primary);color:var(--on-primary)}
+#hero .cycle progress::-moz-progress-bar{background:var(--progress)}
+#profile .palSettings progress::-webkit-progress-value{background:var(--progress)}
+#hero section .primary,#summary section .primary,.sampleHero span{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-primary) 36%,transparent)}

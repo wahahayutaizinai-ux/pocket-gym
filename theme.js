@@ -1,14 +1,15 @@
 // Pocket Gym appearance. Only an explicit save changes the stored preference.
 const appearance=(()=>{
+ // Button, training card, body text, secondary text, links, progress, luminous accents
  const palettes=[
- ['青柠活力','BEFA63 14271F 14271F 748276'],
- ['暗夜机能','D5FF40 252C24 F1F5EF A0AA9D'],
- ['深海蓝','4169ED 192D5C 192D5C 75839D'],
- ['日落橙','FF7847 472B23 472B23 987F73'],
- ['薄荷清风','64DFC2 17483F 17483F 718F86'],
- ['梦境紫','9275F5 352653 352653 8C80A2'],
- ['蜜桃粉','F4A5B8 633748 633748 9D7885'],
- ['极简黑白','242424 242424 242424 808080']
+ ['青柠活力','B5FF1A 004D37 082F23 51645D 00734C 00AD64 C5FF43'],
+ ['暗夜机能','E4FF00 10110E 171A0E 606453 596800 88A500 E4FF00'],
+ ['深海蓝','2860FF 072CAC 071E5A 51628A 174DDB 1368FF 63F4FF'],
+ ['日落橙','FF6924 922309 481504 805747 B93700 FF570F FFCB54'],
+ ['薄荷清风','00EDBB 005258 003B3D 446B67 007065 00AA94 53FFDA'],
+ ['梦境紫','8142FF 401399 300B65 695688 6D22DB 9036FF E2ADFF'],
+ ['蜜桃粉','FF5194 960D49 50092D 845369 C00054 F51474 FFC3DD'],
+ ['极简黑白','101010 090909 090909 595959 101010 101010 FFFFFF']
  ].map(([name,hex])=>({name,colors:hex.split(' ').map(x=>'#'+x)}))
  const modes=['原色','浅色','深色','跟随系统'],key='pg-appearance-v1'
  const system=matchMedia('(prefers-color-scheme: dark)'),root=document.documentElement
@@ -29,20 +30,18 @@ const appearance=(()=>{
   return end
  }
  function tokens(id,mode){
-  let [primary,hero,text,muted]=palettes[id].colors
+  let [primary,hero,text,muted,link,bar,shine]=palettes[id].colors
   const dark=mode===0?id===1:mode===2||mode===3&&system.matches
   const bg=dark?'#141414':'#f5f5f5',surface=dark?'#222222':white
-  if(dark&&id!==1){
-   text=mix(white,primary,.075);muted=mix('#bfc5c6',primary,.13)
-   primary=id===7?'#eeeeee':mix(primary,white,.14)
-  }else if(!dark&&id===1){
-   text=hero;muted='#667061'
+  if(dark){
+   text=white;muted='#c7c7c7'
+   if(id===7)primary=white
   }
   const wash=dark?'#303030':'#eeeeee',bases=[bg,surface,wash]
-  const accent=readable(primary,bases),on=contrast(hero,primary)>=4.6?hero:contrast(white,primary)>contrast(black,primary)?white:black
-  const glow=readable(primary,[hero]),success=dark?'#62db90':'#237143'
-  return {primary,'on-primary':on,background:bg,surface,hero,'on-hero':white,'hero-accent':glow,
-   'hero-muted':mix(white,hero,.16),'hero-track':mix(hero,white,.18),'text-primary':text,
+  const accent=readable(dark?shine:link,bases),on=contrast(hero,primary)>=4.6?hero:contrast(white,primary)>contrast(black,primary)?white:black
+  const glow=readable(shine,[hero]),success=dark?'#62db90':'#237143'
+  return {primary,progress:readable(dark?primary:bar,bases,3.05),'on-primary':on,background:bg,surface,hero,'on-hero':white,'hero-accent':glow,
+   'hero-muted':mix(white,hero,.09),'hero-track':mix(hero,shine,.24),'text-primary':text,
    'text-secondary':readable(muted,bases),border:dark?'#404040':'#dedede',wash,accent,
    'control-edge':readable(muted,bases,3.1),success,'success-fill':'#34c759',
    'success-soft':mix(surface,success,.1),warning:dark?'#ffca72':'#894a0b',
