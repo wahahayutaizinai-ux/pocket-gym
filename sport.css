@@ -267,43 +267,11 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 #hero section .topic h1.todayTitle:first-child{margin-top:0}
 #hero section .topic .todayTitle+.facts{margin-top:10px;text-wrap:balance}
 
-#hero section.planHero{padding:14px 16px 16px}
-#hero .planHero .physique{width:clamp(44px,10vw,50px)}
-#hero .planHero .line{gap:clamp(6px,2vw,14px)}
-#hero .planHero .big{margin-top:12px}
-#hero .planHero .topic .facts{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 0;margin-top:8px}
-#hero .planHero .facts span{font-size:12px;white-space:nowrap;line-height:1.25}
-#hero .planHero .facts b{color:var(--on-hero);font-size:15px}
-#hero .planHero .facts span+span{border-left:1px solid var(--hero-track);padding-left:6px;margin-left:6px}
-@media(min-width:450px){
- #hero section.planHero{padding:14px 20px 18px}
- #hero .planHero .topic h1.todayTitle{font-size:32px}
- #hero .planHero .facts span{font-size:14px}
- #hero .planHero .facts b{font-size:19px}
- #hero .planHero .facts span+span{padding-left:12px;margin-left:12px}
- #hero .planHero .topic .facts{margin-top:12px}
- #hero .planHero .line{gap:16px}
-}
-@media(min-width:510px){
- #hero .planHero #ring{width:82px;height:82px;margin-left:clamp(4px,calc(15vw - 72px),22px)}
- #hero .planHero #ring b{width:70px;height:70px;font-size:20px}
- #hero .planHero .facts span+span{padding-left:16px;margin-left:16px}
-}
-
-#hero .planHero .topic small{display:block;line-height:1.45;text-wrap:balance}
-#hero .planHero .topic .facts span{display:inline-block}
-@media(max-width:400px){#hero .planHero .topic h1.todayTitle{font-size:clamp(24px,7vw,27px)}}
-
 /* Training companions */
-#hero .withPal .palHero{background:none;padding:0;flex:0 0 31%;height:98px;overflow:visible;color:inherit}
 .palPose{display:block;height:100%;position:relative}
 .palPose img,.palCast img,.palHint img,.palGrid img,#restBar img{display:block;object-fit:contain;width:100%;height:100%}
 .palLine{font-size:13px;margin:6px 0 12px;color:var(--hero-muted)}
 .palBottom,.palHint,.palCast,#palEvent{display:flex;align-items:center;gap:10px}
-#hero .withPal .physique{width:38px;height:54px;min-width:0;margin:0;padding:0}
-#hero .withPal #ring{width:48px;height:48px;margin:0}
-#hero .withPal #ring b{width:40px;height:40px;font-size:13px}
-#hero .withPal .big{flex:1;margin:0}
 .palHint{padding:8px 0;font-size:13px;line-height:1.5}
 .palHint img{width:52px;height:54px}
 #restBar img{width:32px;height:40px}
@@ -333,8 +301,6 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 @keyframes palJump{45%{transform:translateY(-7px)}}
 }
 
-#hero .withPal .physique{width:44px}
-#hero .withPal .physique svg{width:23.33px;height:54px;margin:auto}
 .palSettings progress{display:block;width:100%;height:7px;accent-color:var(--progress);margin:10px 0 4px}
 #palEvent:not(.cheer){pointer-events:none;top:auto;bottom:0;position:absolute;width:auto;max-width:94%;flex-wrap:nowrap;white-space:nowrap;font-size:13px;padding:6px 12px}
 #palEvent:not(.cheer) img{width:38px;height:40px}
@@ -342,17 +308,6 @@ input::placeholder,textarea::placeholder{color:var(--text-secondary);opacity:1}
 
 .palDemo{position:relative}
 
-#hero .withPal .palCopy{flex:1;min-width:0}
-#hero .withPal .palHero{position:relative;isolation:isolate;height:116px;flex-basis:31%}
-#hero .withPal .palHero:before{content:"";position:absolute;inset:12% 0 4%;background:color-mix(in srgb,var(--hero-accent) 14%,transparent);border-radius:56% 44% 58% 42%;transform:rotate(-13deg);z-index:-1}
-#hero .withPal .palHero:after{content:"";position:absolute;right:0;top:4%;width:15px;height:20px;background:var(--hero-accent);clip-path:polygon(50% 0,62% 37%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,38% 37%)}
-#hero .withPal .palLine{position:relative;display:block;width:fit-content;max-width:96%;margin:11px 0 0;padding:7px 12px;min-height:0;background:#f5f5f5;color:#14271f;border-radius:13px 3px 13px 13px;font-size:13px;line-height:18px;font-weight:600;white-space:normal;text-align:left}
-#hero .withPal .palLine:after{content:"";position:absolute;right:-8px;top:0;width:12px;height:12px;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
-#hero .withPal .palLine:before{content:"";position:absolute;inset:-6px 0}
-#hero .withPal .palBottom{margin-top:14px;gap:12px}
-#hero .withPal .palBottom .physique{background:var(--hero-track);border-radius:14px}
-#hero .withPal .palBottom .physique svg{height:46px;width:19.88px}
-@media(min-width:480px){#hero .withPal .palHero{max-width:132px;height:130px;margin-right:12px}}
 
 body>header aside button.on,.parts [aria-pressed=true],#analysisPage>.fields .on,#fav.on{background:var(--primary);color:var(--on-primary)}
 #hero .cycle progress::-moz-progress-bar{background:var(--progress)}
@@ -378,3 +333,63 @@ body>header aside button.on,.parts [aria-pressed=true],#analysisPage>.fields .on
 }
 
 button,input,select,textarea,option,dialog,svg text,input::placeholder,textarea::placeholder{font-family:var(--app-font)}
+
+/* Training calendar */
+#days{margin:4px 0 12px;gap:2px}
+#days button{grid-template-rows:16px 24px 16px;gap:0;padding:6px 0;min-height:68px;border-radius:14px}
+#days button.today{box-shadow:none}
+#days button.today:not(.picked){background:var(--wash);color:var(--text-primary);box-shadow:none}
+#days .today:not(.picked) b{color:var(--text-primary)}
+#days button.picked:not(.today){outline:0;background:var(--surface);box-shadow:inset 0 0 0 2px var(--text-primary)}
+#days button b{font-size:19px;line-height:24px}
+#days button i{width:6px;height:6px;color:var(--text-secondary);background:currentColor}
+#days button.hit i{width:14px;height:14px;background:var(--success);display:grid;place-items:center}
+#days button.hit i:before{content:'';width:3px;height:6px;border:solid var(--surface);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#days button.partial i,#days button.miss i{height:9px;width:9px;border:1.5px solid currentColor;background:transparent}
+#days button.partial i{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+#days button.off i{width:10px;height:3px;border-radius:3px;background:currentColor}
+#days button.today.picked i{color:var(--on-primary)}
+#days button.today.picked.hit i{background:var(--on-primary)}
+#days button.today.picked.hit i:before{border-color:var(--primary)}
+#days .today:not(.picked).off i{background:currentColor}
+
+/* Today's workout */
+#hero section.sessionCard{padding:16px;border-radius:20px}
+.sessionTop{display:flex;align-items:center;gap:8px}
+.sessionInfo{flex:1;min-width:0}
+.sessionMeta,.sessionTitle,.sessionCard .facts,.dayMeter{display:flex;align-items:center;gap:8px}
+.sessionMeta{flex-wrap:wrap;gap:4px 8px;margin-bottom:4px}
+.sessionMeta small{color:var(--hero-accent);font-size:12px;line-height:16px;font-weight:600}
+.sessionMeta small+small{color:var(--hero-muted)}
+#hero .sessionTitle h1{font-size:clamp(24px,6.8vw,28px);font-weight:750;line-height:1.2;margin:0;letter-spacing:0;overflow-wrap:anywhere;text-wrap:balance}
+#hero .sessionCard .physique{flex:0 0 44px;width:44px;height:44px}
+#hero .sessionCard .physique svg{width:100%;height:100%;aspect-ratio:auto}
+#hero section.sessionCard .facts{margin:4px 0 0;flex-wrap:wrap;gap:4px 12px;line-height:20px}
+#hero .sessionCard .facts span{font-size:13px;color:var(--hero-muted);white-space:nowrap}
+#hero .sessionCard .facts b{color:var(--on-hero);font-weight:650}
+#hero .sessionCard .palHero{flex:0 0 76px;height:76px;padding:0;background:none;align-self:center}
+#hero .sessionCard .palLine{position:relative;color:var(--hero-muted);display:block;text-align:left;font-size:12px;font-weight:400;line-height:16px;min-height:0;background:none;padding:0;margin-top:8px}
+#hero .sessionCard .palLine:before{content:'';position:absolute;inset:-5px 0}
+#hero .sessionCard .sessionNote span{display:block;margin-top:4px;font-size:13px;color:var(--hero-muted)}
+.dayMeter{margin-top:12px;gap:12px;line-height:20px;font-size:13px;font-weight:600}
+.dayMeter span{font-size:13px;color:var(--on-hero)}
+.dayMeter b{min-width:40px;text-align:right;font-size:15px}
+.dayMeter progress{appearance:none;flex:1;min-width:0;height:8px;border:0;border-radius:8px;overflow:hidden;background:var(--hero-track)}
+.dayMeter progress::-webkit-progress-bar{background:var(--hero-track)}
+.dayMeter progress::-webkit-progress-value{background:var(--hero-accent);transition:width .2s}
+.dayMeter progress::-moz-progress-bar{background:var(--hero-accent)}
+#hero section.sessionCard .big{margin-top:12px;display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;border-radius:14px;box-shadow:none}
+#hero .sessionCard .big[onclick^="beginWorkout"]:before,#hero .sessionCard .big[onclick^="resumeSession"]:before{content:'';width:12px;height:14px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-right:8px}
+#workout>.line:first-child button{padding:0 8px}
+@media(max-width:365px){#hero .sessionCard .palHero{flex-basis:60px;height:60px}#hero section.sessionCard .facts{gap:4px 8px}#hero .sessionCard .facts span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.dayMeter progress::-webkit-progress-value{transition:none}}
+
+#hero .sessionCard .facts span{display:inline-flex;align-items:center;gap:4px;font-weight:500}
+#hero .sessionCard .facts svg{flex:none}
+#hero section.sessionCard .facts{gap:4px 10px}
+#hero .sessionCard .palLine{margin:8px 0 0;opacity:.86}
+#hero .sessionCard .sessionMeta small+small:before{content:"·";margin-right:8px}
+#hero .sessionCard .sessionMeta{gap:4px 8px}
+@media(max-width:389px){#hero .sessionCard .facts span{font-size:12px}#hero section.sessionCard .facts{gap:4px 8px}}
+@media(max-width:357px){#hero .sessionCard .facts svg{display:none}}
+@media(min-width:490px){#hero .sessionCard .palHero{height:84px;flex-basis:84px}#hero section.sessionCard .facts{gap:16px}}

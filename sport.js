@@ -11,19 +11,25 @@ function projected(p,r,n,i){
  const index=r.pos+offset,len=p.days.length,pos=index%len
  return {item:p.days[index<len?slot(r,pos):pos],pos,round:r.round+Math.floor(index/len)}
 }
-function planHero(title,ids,label,note,cta,percent=null){
+function planHero(title,ids,label,note,cta,status=null){
  const n=ids.length
  const sets=sum(ids,m=>m.sets),mins=Math.ceil(sum(ids,m=>{
   const match=m.reps.match(/(\d+)\s*(分钟|秒)/)
   return m.sets*(match?+match[1]*(match[2]==='分钟'?60:1):45)+(m.sets-1)*m.rest
  })/60)
  const parts=focusParts(title,ids)
- const facts=n?'<div class="facts"><span>约 <b>'+mins+'</b> 分钟</span><span><b>'+n+'</b> 个动作</span><span><b>'+sets+'</b> 组</span></div>':''
- const body=n?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')):''
- const ring=n&&percent!==null?'<div id="ring" style="--p:'+percent+'%"><b>'+percent+'%</b></div>':''
- const text='<div class="topic">'+label+'<h1 class="todayTitle">'+esc(title)+'</h1>'+note+facts+'</div>'
- if(percent!==null){const rich=buddy.hero(n,percent,text,body,ring,cta);if(rich)return rich}
- return '<section class="planHero">'+line(text,body+ring)+cta+'</section>'
+ const stat=(path,value)=>'<span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'+value+'</span>'
+ const facts=n?'<div class="facts">'+stat('M12 3a9 9 0 1 0 .01 0M12 7v5l3 2','约 '+mins+' 分钟')+stat('M2 10v4m3-8v12m3-10v8m0-4h8m0-4v8m3-10v12m3-8v4',n+' 个动作')+stat('M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',sets+' 组')+'</div>':''
+ const body=n?physique(Object.fromEntries(parts.map(x=>[x,1])),parts.includes('背部')||parts.includes('臀部')||parts.includes('三头')&&!parts.includes('胸部')):''
+ const today=status!==null
+ const art=today?buddy.hero(n,status):''
+ if(art&&!n&&!home.waiting)note=''
+ const progress=today&&n&&!home.waiting?'<div class="dayMeter"><span>完成 '+status.count+' / '+n+' 项</span><progress aria-label="动作完成进度" value="'+status.count+'" max="'+n+'"></progress><b>'+status.percent+'%</b></div>':''
+ const meta=label+(today&&n&&!home.waiting?'<small>'+status.label+'</small>':'')
+ return '<section class="sessionCard"><div class="sessionTop"><div class="sessionInfo">'+
+ (meta?'<div class="sessionMeta">'+meta+'</div>':'')+
+ '<div class="sessionTitle">'+body+'<h1>'+esc(title)+'</h1></div>'+facts+(note?'<div class="sessionNote">'+note+'</div>':'')+'</div>'+art+'</div>'+
+ progress+(art?'<button class="palLine" aria-live="polite" onclick="this.parentNode.querySelector(&quot;.palHero&quot;).click()">'+esc(buddy.message())+'</button>':'')+cta+'</section>'
 }
 function previewDate(n,i,p,r){
  const {item,pos,round}=projected(p,r,n,i)
@@ -53,6 +59,8 @@ function physique(counts,back,heat=false){
  腿部:'M95 300L156 309L135 387L135 430L115 509L97 509L86 430L102 378Z'
  }
  const mid=back?402:158
+ const lower=counts['腿部']||counts['臀部']
+ const crop=lower&&Object.keys(counts).some(k=>!['腿部','臀部','有氧'].includes(k))?'50 242 470':lower?'218 242 300':counts['核心']?'90 242 262':'50 242 205'
  const mask=Object.entries(regions).filter(([k])=>counts[k]).map(([,d])=>'<path d="'+d+'"/>').join('')
  const img='<image href="muscles.webp" width="560" height="560"/>'
  if(heat){
@@ -65,7 +73,7 @@ function physique(counts,back,heat=false){
   }).join('')
   return '<svg class="bodymap" viewBox="'+(mid-121)+' 0 242 560" aria-label="'+(back?'背面':'正面')+'"><defs></defs>'+img+layers+'</svg>'
  }
- return '<button class="physique" aria-label="查看'+(back?'正面':'背面')+'肌群" onclick="this.outerHTML=physique(visibleMuscles,'+!back+')"><svg viewBox="'+(mid-121)+' 0 242 560" overflow="hidden"><defs><clipPath id="focusZones">'+mask+mask.replaceAll('<path ','<path transform="translate('+(mid*2)+' 0) scale(-1 1)" ')+'</clipPath><filter id="warmMuscle" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.12" intercept=".21"/><feFuncG type="linear" slope=".65" intercept=".055"/><feFuncB type="linear" slope=".33" intercept=".015"/></feComponentTransfer></filter></defs>'+img+'<g clip-path="url(#focusZones)"><g filter="url(#warmMuscle)">'+img+'</g></g></svg></button>'
+ return '<button class="physique" title="'+esc(Object.keys(counts).join('、'))+'" aria-label="查看'+(back?'正面':'背面')+'肌群" onclick="this.outerHTML=physique(visibleMuscles,'+!back+')"><svg viewBox="'+(mid-121)+' '+crop+'" overflow="hidden"><defs><clipPath id="focusZones">'+mask+mask.replaceAll('<path ','<path transform="translate('+(mid*2)+' 0) scale(-1 1)" ')+'</clipPath><filter id="warmMuscle" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.12" intercept=".21"/><feFuncG type="linear" slope=".65" intercept=".055"/><feFuncB type="linear" slope=".33" intercept=".015"/></feComponentTransfer></filter></defs>'+img+'<g clip-path="url(#focusZones)"><g filter="url(#warmMuscle)">'+img+'</g></g></svg></button>'
 }
 let page=0,home,shiftWeek=0,favOnly=false,selectedReport,scope='week',metric='',slideX
 const preferences=JSON.parse(localStorage.getItem('pg-prefs')||'{}'),favorites=preferences.favorites??=[]
@@ -125,8 +133,23 @@ function calendarUI(p,r,dates){
  $('days').innerHTML=dates.map((d,i)=>{
  const n=civil(d)+7*shiftWeek,t=civil(),delta=n-t
  const planned=projected(p,r,n,i).item
- const state=(rows.some(x=>x.when===n)||reports.some(a=>a.when===n))?'hit':planned&&!planned.items.length?'off':delta<0?'miss':'future'
- return '<button class="'+state+(delta===0?' today':'')+(!shiftWeek&&!r&&i===day?' picked':'')+'" onclick="selectDate('+n+','+i+')" aria-label="'+stamp(n)+' '+({hit:'有打卡',off:'休息',miss:'未打卡',future:'待训练'})[state]+'">'+labels[i]+'<b>'+Number(stamp(n).slice(-2))+'</b><i></i></button>'
+ const logged=rows.filter(x=>x.when===n)
+ const complete=reports.some(a=>a.when===n&&a.complete)||logged.some(x=>{
+  const e=book.log[x.session]
+  const plan=saved.find(v=>v.id===x.id)||(['g','h'].includes(x.id)?basePlan(x.id):null)
+  if(!plan)return false
+  const item=plan.flow?plan.days.find((v,j)=>x.session===plan.id+':'+x.round+':'+(v.token||j)):plan.days[i]
+  if(!item?.items.length)return false
+  if(!e)return !plan.flow&&item.items.every(m=>logged.some(y=>y.session===x.session&&y.name===m.name))
+  const keys=item.items.map((m,j)=>x.session+'-'+m.name+(plan.id?'-'+item.items.slice(0,j).filter(a=>a.name===m.name).length:''))
+  return keys.every(k=>e.done[k]||checks[k])&&Math.max(...Object.values(e.done).map(a=>a.when))===n
+ })
+ const partial=logged.length||reports.some(a=>a.when===n)||(!delta&&book.live)
+ const off=(planned&&!planned.items.length)||(r&&delta>=0&&n<r.due)
+ const state=complete?'hit':partial?'partial':off?'off':delta<=0?'miss':'future'
+ const status={hit:'已完成',partial:'部分训练',off:'休息',miss:'未完成',future:'待训练'}[state]
+ const selected=delta===0
+ return '<button class="'+state+(selected?' today picked':'')+'" aria-pressed="'+selected+'" '+(selected?'aria-current="date" ':'')+'onclick="selectDate('+n+','+i+')" aria-label="'+stamp(n)+' 周'+labels[i]+' '+status+'"><span>'+(selected?'今':labels[i])+'</span><b>'+Number(stamp(n).slice(-2))+'</b><i aria-hidden="true"></i></button>'
  }).join('')
 }
 function selectDate(n,i){
@@ -168,11 +191,17 @@ function historyPreview(n,i,p,r){
 }
 function heroUI(){
  const {p,r,ids,keys,done,title,totalDays,finished,waiting,key}=home
- const n=ids.length,count=keys.filter(done).length,percent=n?Math.round(100*count/n):0
+ const n=ids.length,count=keys.filter(done).length
+ const live=book.live?.key===key?book.live:null
+ const finishedKeys=new Set(live?.moves.filter(m=>m.rows.length&&m.rows.every(x=>x.ok)).map(m=>m.key))
+ const actual=keys.filter(k=>done(k)||finishedKeys.has(k)).length
+ const phase=live?.paused?'已暂停':live?'训练中':count===n?'已完成':count?'训练中':'未开始'
+ const liveSets=live?sum(live.moves,m=>completed(m).length):0
+ const status={count:actual,percent:n?Math.round(100*actual/n):0,label:phase+(liveSets?' · 本次 '+liveSets+' 组':''),live}
  const cycleLabel=r?'<small>第 '+r.round+' 轮 · Day '+(r.pos+1)+' / '+p.days.length+'</small>':''
  const dayNote=waiting?'<span>'+stamp(r.due)+' 开始</span>':n?'':'<span>今天好好休息</span>'
  const last=reports.findLast(a=>a.key===key&&a.complete)
- const cta=waiting?mainBtn('提前训练','act(3)'):!n?r?mainBtn('结束休息日','act(5)'):mainBtn('浏览动作库','show(1)'):count===n?mainBtn('查看训练报告',last?'openReport('+reports.indexOf(last)+')':'quickReport()'):mainBtn(count?'继续训练':'开始训练','beginWorkout()')
+ const cta=book.live?mainBtn(live?(live.paused?'恢复训练':actual===n?'返回训练确认完成':'继续训练'):'返回未结束的训练','resumeSession()'):waiting?mainBtn('提前训练','act(3)'):!n?r?mainBtn('结束休息日','act(5)'):mainBtn('浏览动作库','show(1)'):count===n?mainBtn('查看训练报告',last?'openReport('+reports.indexOf(last)+')':'quickReport()'):mainBtn(count?'继续训练':'开始训练','beginWorkout()')
  const weekly=r?0:p.days.filter((x,i)=>x.items.length&&x.items.every((m,j)=>{
  const base=(active||mode)+new Date(date.getFullYear(),date.getMonth(),date.getDate()+i-today).toDateString()
  const k=base+'-'+m.name+(active?'-'+x.items.slice(0,j).filter(y=>y.name===m.name).length:'')
@@ -181,7 +210,7 @@ function heroUI(){
  home.finished=number
  const latest=reports.findLast(x=>x.when===civil()&&x.id===(active||mode))
  $('hero').innerHTML=(shiftWeek?button('回到本周 · '+stamp(civil()+shiftWeek*7),'shiftWeek=0;render()','block soft'):'')+
- planHero(title,ids,cycleLabel,dayNote,cta,percent)+
+ planHero(title,ids,cycleLabel,dayNote,cta,status)+
  '<div class="panel cycle">'+line('<strong>'+(r?'第 '+r.round+' 轮':'本周')+'　'+number+' / '+totalDays+' 天</strong>',r?button('调整训练 ›','actionMenu()'):button('计划设置 ›','manage()'))+'<progress value="'+number+'" max="'+(totalDays||1)+'"></progress><p>'+upcoming(p,day,r,waiting)+'</p>'+
  (r&&n&&count===n?button('进入下一天','act(5)'):'')+(r&&undoStep?.id===active&&undoStep.when===civil()?button('撤销上次完成','undoLast()'):'')+
  (latest&&latest!==last?button('今日训练报告','openReport('+reports.indexOf(latest)+')'):'')+'</div>'
@@ -213,6 +242,11 @@ const best=m=>Math.max(0,...completed(m).map(x=>Number(x.kg)))
 const record=name=>Math.max(0,...previous(name).map(best))
 function rowsFor(m){
  return Array.from({length:m.sets},()=>({kg:m.kg,reps:m.reps.replace(/^(\d+)\s*次$/,'$1'),ok:false}))
+}
+function resumeSession(){
+ if(!book.live)return show(0)
+ if(book.live.paused)pauseSession()
+ show(5)
 }
 function beginWorkout(){
  if(book.live)return show(5)
@@ -291,7 +325,7 @@ function swapMove(i){
 function jump(i){book.live.until=0;book.live.index=i;saveLive();scrollTo(0,0)}
 function paintWorkout(){
  const s=book.live,i=s.index,m=s.moves[i],old=previous(m.name).at(-1),scroll=window.scrollY
- $('workout').innerHTML=line(button(s.paused?'继续':'暂停','pauseSession()'),'<strong id="elapsed">'+minutes(s)+'</strong>'+button('结束','endSession()','danger soft'))+
+ $('workout').innerHTML=line(button('首页','current();show(0)','soft')+button(s.paused?'继续':'暂停','pauseSession()'),'<strong id="elapsed">'+minutes(s)+'</strong>'+button('结束','endSession()','danger soft'))+
  (s.paused?'<section class="hold"><h1>训练已暂停</h1>'+mainBtn('继续训练','pauseSession()')+'</section>':
  line('<div><small>动作 '+(i+1)+' / '+s.moves.length+'　·　'+esc(m.part)+'</small><h1>'+esc(m.name)+'</h1></div>',button('替换','replaceMove()'))+
  '<div class="palDemo">'+(media(m.name)||'<div class="panel placeholderWide">'+icon(0)+' 自定义动作</div>')+'</div>'+buddy.coach(m)+'<div class="panel"><small>上次 · '+(old?esc(completed(old).map(x=>(x.kg?x.kg+' kg × ':'')+x.reps).join(' / ')):'暂无逐组记录')+'</small>'+
@@ -407,15 +441,33 @@ const buddy=(()=>{
  }
  function hint(name,index,msg){return '<div class="palHint">'+img(name,index)+'<div><b>'+name+'</b><div>'+esc(msg)+'</div></div></div>'}
  let pool=[],pick=0
- function homeArt(n,pct){
+ function homeArt(n,status){
   if(mode()==='focus')return ''
   const logs=sessions(),last=logs.at(-1),dayPart=new Date().getHours()
-  const rest=!n||home.waiting,finish=n&&pct===100,again=last!=null&&civil()-last>=7
-  const name=rest?'Bobo':chosen(),state=finish?2:pct?1:0
+  const pct=status.percent,rest=!n||home.waiting,finish=n&&pct===100&&!status.live,again=last!=null&&civil()-last>=7
+  const name=chosen()
   const greeting=dayPart<11?'早安，一起唤醒身体吧':dayPart<18?'下午好，来活动一下吧':'晚上好，按自己的节奏练'
   let lines=rest?['我先眯一会儿，你也放松下','喝口水，给身体充充电','伸个懒腰，恢复也算训练']:finish?['今天的训练顺利完成','认真练完，值得庆祝','收工啦，辛苦你了']:pct?[name==='Vina'?'都练到这了，再来一组？':'已经开始了，稳稳往前','下一项也按自己的节奏','每次坚持都算数，继续吧']:again?['欢迎回来，慢慢找回节奏','从熟悉的动作重新开始','好久不见，一起热热身']: [name==='Poko'?greeting:cast[name][3],cast[name][4],home.r?'今天的计划，咱们一起练':'准备好了就从第一项开始']
-  pool=(rest?[7,5,8]:cast[name][state]).map((pose,i)=>({pose,name,msg:lines[i]}))
-  pick=rest?civil()%3:0
+  // Only matching exercises or neutral poses, including on repeated taps.
+  const [neutral,legs,upper,cardio,breaks,win]={
+   Poko:[[8,0,1],5,4,6,[7,10,8],[11,0,8]],
+   Max:[[8,9,10],7,5,8,[9,8,0],[11,10,3]],
+   Leo:[[7,4,10],6,7,5,[5,4,7],[11,10,8]],
+   Mia:[[8,4,0],7,8,5,[9,8,0],[11,4,0]],
+   Vina:[[9,4,8],6,5,9,[10,7,4],[11,9,2]],
+   Bobo:[[11,8,0],10,9,10,[7,5,8],[11,8,0]]
+  }[name]
+  const parts=focusParts(home.title,home.ids)
+  const motion=parts.includes('胸部')&&name==='Max'?6:
+   parts.every(p=>['腿部','臀部','有氧'].includes(p))&&parts.some(p=>p!=='有氧')?legs:
+   parts.length===1&&parts[0]==='有氧'?cardio:
+   parts.some(p=>['二头','手臂','肩部'].includes(p))?upper:neutral[0]
+  const poses=rest||status.live?.paused?breaks:finish?win:[...new Set([motion,...neutral])].slice(0,3)
+  if(rest)lines=['放松一下，给身体充充电','休息也是训练的一部分','今天好好恢复']
+  else if(status.live?.paused)lines=['已保留进度，准备好再继续','喝口水，放松一下','按自己的节奏来']
+  else if(status.live)lines=status.percent===100?['全部完成，记得结束训练','干得漂亮','收工前核对一下记录']:['稳住节奏，一组一组来','动作质量比速度更重要','保持呼吸，继续加油']
+  pool=poses.map((pose,i)=>({pose,name,msg:lines[i]}))
+  pick=0
   return '<button class="palHero" aria-label="和'+name+'互动" onclick="buddy.tap(this)">'+poseHTML()+'</button>'
  }
  function poseHTML(){const a=pool[pick];return '<span class="palPose '+(a.name==='Bobo'&&a.pose===7?'sleep':a.pose===9?'tired':'')+'">'+img(a.name,a.pose)+'</span>'}
@@ -424,11 +476,6 @@ const buddy=(()=>{
   b.innerHTML=poseHTML()
   b.closest('section').querySelector('.palLine').textContent=pool[pick].msg
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)b.animate([{transform:'scale(1)'},{transform:'translateY(-5px) scale(1.045)'},{transform:'scale(1)'}],{duration:330})
- }
- function hero(n,pct,text,body,ring,cta){
-  const art=homeArt(n,pct)
-  if(!art)return ''
-  return '<section class="planHero withPal">'+line('<div class="palCopy">'+text+'<button class="palLine" aria-live="polite" onclick="this.closest(\'section\').querySelector(\'.palHero\').click()">'+esc(pool[pick].msg)+'</button></div>',art)+'<div class="palBottom">'+body+ring+cta+'</div></section>'
  }
  let timeout
  function dismiss(){clearTimeout(timeout);$('palEvent')?.remove()}
@@ -489,7 +536,7 @@ const buddy=(()=>{
   for(const x of m.rows)x.ok=true
   s.until=0;saveLive()
  }
- return {hero,tap,settings,choose,change,teach,library,stats,coach,active,tips,img,start,finish,event,dismiss,completeMove,
+ return {hero:homeArt,message:()=>pool[pick].msg,tap,settings,choose,change,teach,library,stats,coach,active,tips,img,start,finish,event,dismiss,completeMove,
  plan:()=>active()?hint('Vina',8,'先排好训练日，休息日也要留。'):'',
  empty:()=>active()?hint('Mia',8,'先选一套计划，或添加你喜欢的动作。'):'',
  rest:()=>active()?img('Bobo',5):''}
