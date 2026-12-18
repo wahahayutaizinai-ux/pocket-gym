@@ -51,7 +51,8 @@ article.exercise{padding:13px;display:block;border-radius:21px}
 .exercise .rest{background:var(--wash);width:100%;margin-top:10px}
 .add{flex:none;background:var(--primary);font-weight:600}
 #pool .exercise{margin:8px 0}
-#pool .demo img,#pool .demo canvas{max-width:300px}
+#pool .tileInfo::after{content:none;display:none}
+#pool button.add{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;color:var(--on-primary)}
 @media(max-width:370px){.parts button{font-size:13px}.exercise header b{font-size:16px}}
 </style><style>
 #days .weekday{text-align:center;padding:9px 0;border-radius:14px;font-size:13px}
@@ -310,7 +311,14 @@ function filterPool(){
  highlight('pick')
  const scene=$('pickScene').value
  const entries=pool.filter(m=>(scene==='all'||(scene==='g'?gym:moves).some(r=>r[0]===m.name))&&matchMove(m.name,m.part,'pick'))
- $('pool').innerHTML=grouped(entries,m=>card([m.name,m.part,dose(m),m.tip],'<button class="add" onclick="addItem('+pool.indexOf(m)+')">＋ 添加</button>'))
+ $('pool').innerHTML=grouped(entries,pickerRow)
+}
+function pickerRow(m){
+ const src=media(m.name).match(/src="([^"]+)"/)?.[1]
+ const thumb=src?'<img loading="lazy" src="'+src+'" alt="">':'<span class="placeholder">'+icon(0)+'</span>'
+ const info='<span><b>'+esc(m.name)+'</b><small>'+esc(m.part)+' · '+esc(gear(m.name))+'</small><small>'+esc(dose(m))+'</small></span>'
+ const plus='<button type="button" class="add" aria-label="添加'+esc(m.name)+'" onclick="addItem('+pool.indexOf(m)+')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button>'
+ return '<article class="exercise tile"><header><div class="tileInfo">'+thumb+info+'</div>'+plus+'</header></article>'
 }
 function addItem(i){
  const d=draft.days[ed]
