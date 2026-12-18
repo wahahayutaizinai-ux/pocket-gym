@@ -378,5 +378,3 @@ body>header aside button.on,.parts [aria-pressed=true],#analysisPage>.fields .on
 }
 
 button,input,select,textarea,option,dialog,svg text,input::placeholder,textarea::placeholder{font-family:var(--app-font)}
-
-#hero section .primary,#summary section .primary,.sampleHero span{background:var(--hero-button);color:var(--hero-button-text)}
